@@ -13,9 +13,11 @@
 // chips, so anything typed still goes to the live backend.
 //
 // Regenerate: re-export the turns and rebuild this file rather than hand-editing.
+// Exception (2026-11-26): the raw-material-stock answer text was hand-corrected to
+// match its own result rows (8 shapes / ₹49.9M / 5,021 Round bags); redo if re-exported.
 
 /** Normalise a question for lookup: trim, lowercase, collapse whitespace, drop trailing "?". */
-function normalise(question) {
+export function normalise(question) {
   return String(question || "").trim().toLowerCase().replace(/\s+/g, " ").replace(/\?+$/, "");
 }
 
@@ -201,7 +203,7 @@ const CANNED_CHATS = {
   "what is the current raw material stock by gold karat and diamond type": {
     "mode": "sql",
     "report_eligible": true,
-    "answer": "The raw material inventory contains diamonds across 10 different shapes and 4 quality grades, with a total available stock value of approximately ₹44.3 million. Round diamonds dominate the inventory with 4,559 bags and ₹34.4 million in available stock value, while Emerald Cut diamonds have been completely depleted (0 available carats). The most valuable individual category is Round EF VVS-VS diamonds at ₹14.8 million, followed by Round GH VVS at ₹11.3 million.",
+    "answer": "The raw material inventory contains diamonds across 8 different shapes and 4 quality grades, with a total available stock value of approximately ₹49.9 million. Round diamonds dominate the inventory with 5,021 bags and ₹34.4 million in available stock value, while Emerald Cut diamonds have been completely depleted (0 available carats). The most valuable individual category is Round EF VVS-VS diamonds at ₹14.8 million, followed by Round GH VVS at ₹11.3 million.",
     "sql": "SELECT shape, quality, COUNT(bag_id) AS bag_count, SUM(total_pieces) AS total_pieces, SUM(remaining_pieces) AS available_pieces, SUM(total_carats)::numeric AS total_carats, SUM(remaining_carats)::numeric AS available_carats, (SUM(remaining_carats * rate_per_carat))::numeric AS available_stock_value_inr FROM raw_material_diamond_bags GROUP BY 1, 2 ORDER BY 1, 2;",
     "data": [
       {

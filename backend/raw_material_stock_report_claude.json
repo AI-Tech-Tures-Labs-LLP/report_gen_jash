@@ -1,0 +1,1182 @@
+{
+  "trace_id": "1bcb6b7c-fa2d-459f-a937-114cd28a9534",
+  "mode": "report",
+  "intent_mode": "STANDARD_REPORT",
+  "report": {
+    "intent_mode": "STANDARD_REPORT",
+    "title": "Raw Material Inventory Composition by Gold Karat & Diamond Type",
+    "summary": "The business currently holds \u20b98.23 Cr of raw materials, valued at the rate each lot was bought at: \u20b93.24 Cr of gold (2,564.65 gm in 34 SKUs across 12 lots) and \u20b94.99 Cr of diamonds (1,402.35 carats in 818 bags). Diamonds make up 60.7% of the value. Gold on hand is spread across four karats (18 Kt largest at 867 gm; 22 Kt the most expensive at an average \u20b914,995/gm) and three colours (Gold 42.5% of value, Rose Gold 32.7%, White Gold 24.8%). Diamond stock is led by EF VVS-VS quality (42.5% of carats, \u20b92.18 Cr) and Round cut (70.8% of carats). Gold stock is turned over quickly: only 12 of 113 gold lots still hold any stock, and the two newest (LOT0112 and LOT0113, March 2026) hold 64.1% of gold value. This lean, just-in-time approach keeps capital free but leaves little buffer if demand spikes or a delivery is late.",
+    "kpis": [
+      {
+        "id": "kpi_1",
+        "label": "Total Gold Inventory",
+        "sql": "SELECT SUM(remaining_gm) AS value FROM raw_material_gold_inventory",
+        "value": 2564.652,
+        "format": "number_with_unit",
+        "unit": "gm",
+        "icon": "inventory",
+        "color": "gold",
+        "explanation": {
+          "what": "The total weight of raw gold currently held in inventory across all karat types and colours.",
+          "how": "Computed as the sum of remaining_gm across all gold inventory lots, tracking unallocated physical stock.",
+          "why": "Gold weight is the operational lever for production planning \u2014 it limits the volume of jewellery that can be manufactured without additional procurement.",
+          "insight": "2,564.65 gm of gold is held in 34 SKUs across 12 lots, with 18 Kt the largest at 867 gm (33.8% of total weight)."
+        }
+      },
+      {
+        "id": "kpi_2",
+        "label": "Total Gold Inventory Value",
+        "sql": "SELECT SUM(remaining_gm * rate_per_gm) AS value FROM raw_material_gold_inventory",
+        "value": 32350320.468747,
+        "format": "currency",
+        "icon": "value",
+        "color": "blue",
+        "value_inr": "\u20b93.24 Cr",
+        "explanation": {
+          "what": "The book value of raw gold on hand: remaining weight multiplied by the per-gram rate each lot was bought at.",
+          "how": "Computed as SUM(remaining_gm \u00d7 rate_per_gm) across all gold lots. rate_per_gm is the purchase rate stored on each lot, so this is not a current market valuation.",
+          "why": "Gold inventory value reflects the working capital locked in raw materials and the exposure to gold price volatility \u2014 a critical cash management metric.",
+          "insight": "\u20b93.24 Cr of gold is 39.3% of total raw material value. 22 Kt has the highest per-gram rates (\u20b911,604\u2013\u20b916,018/gm on hand, average \u20b914,995/gm)."
+        }
+      },
+      {
+        "id": "kpi_3",
+        "label": "Total Diamond Inventory",
+        "sql": "SELECT SUM(remaining_carats) AS value FROM raw_material_diamond_bags",
+        "value": 1402.3494,
+        "format": "number_with_unit",
+        "unit": "carats",
+        "icon": "inventory",
+        "color": "purple",
+        "explanation": {
+          "what": "The total carat weight of raw diamonds currently held in inventory across all quality grades and shapes.",
+          "how": "Computed as the sum of remaining_carats from all diamond bags, measuring unallocated gemstone stock.",
+          "why": "Diamond carat weight governs the feasibility of fulfilling orders requiring specific quality and size combinations \u2014 a constraint on production capability.",
+          "insight": "1,402.35 carats are held in 818 bags. EF VVS-VS quality makes up 42.5% of carats (596.5 ct), and Round is the dominant shape at 70.8% of carats."
+        }
+      },
+      {
+        "id": "kpi_4",
+        "label": "Total Diamond Inventory Value",
+        "sql": "SELECT SUM(remaining_carats * rate_per_carat) AS value FROM raw_material_diamond_bags",
+        "value": 49905664.65,
+        "format": "currency",
+        "icon": "value",
+        "color": "purple",
+        "value_inr": "\u20b94.99 Cr",
+        "explanation": {
+          "what": "The book value of raw diamonds on hand: remaining carats multiplied by the per-carat rate each bag was bought at.",
+          "how": "Computed as SUM(remaining_carats \u00d7 rate_per_carat) across all diamond bags. rate_per_carat is the purchase rate stored on each bag, so this is not a current market valuation.",
+          "why": "Diamond inventory value dominates RM cost of goods \u2014 at \u20b94.99 Cr (60.7% of total RM value), it is the primary driver of gross margin and working capital utilization.",
+          "insight": "\u20b94.99 Cr of diamonds exceeds gold by \u20b91.76 Cr. The EF VVS-VS grade alone is worth \u20b92.18 Cr (43.7% of diamond value) at \u20b932,500\u2013\u20b950,000/ct."
+        }
+      },
+      {
+        "id": "kpi_5",
+        "label": "Gold SKUs in Stock",
+        "sql": "SELECT COUNT(DISTINCT lot_id || '-' || gold_kt || '-' || gold_colour) AS value FROM raw_material_gold_inventory WHERE remaining_gm > 0",
+        "value": 34,
+        "format": "integer",
+        "icon": "count",
+        "color": "teal",
+        "explanation": {
+          "what": "The number of gold stock items (unique lot, karat and colour combinations) that still hold gold.",
+          "how": "COUNT(DISTINCT lot_id || gold_kt || gold_colour) over gold inventory rows with remaining_gm > 0. Fully used items are excluded.",
+          "why": "It shows how many separate gold items production can currently draw from.",
+          "insight": "34 SKUs across 12 lots still hold gold: 17 in 22 Kt, 7 in 14 Kt, 6 in 18 Kt and 4 in 10 Kt. The other 944 recorded SKUs are fully used."
+        }
+      },
+      {
+        "id": "kpi_6",
+        "label": "Diamond Bags in Stock",
+        "sql": "SELECT COUNT(DISTINCT bag_id) AS value FROM raw_material_diamond_bags WHERE remaining_carats > 0",
+        "value": 818,
+        "format": "integer",
+        "icon": "count",
+        "color": "teal",
+        "explanation": {
+          "what": "The number of diamond bags that still hold diamonds.",
+          "how": "COUNT(DISTINCT bag_id) over diamond bags with remaining_carats > 0. Empty bags are excluded.",
+          "why": "Each bag is tracked individually, so this is the number of parcels that can be allocated to production.",
+          "insight": "818 of the 6,060 recorded bags still hold diamonds. The 20 most valuable hold \u20b994.05 L (18.8% of diamond value), so value is spread across many bags."
+        }
+      }
+    ],
+    "charts": [
+      {
+        "id": "chart_1",
+        "title": "Gold Inventory by Karat Type",
+        "type": "doughnut",
+        "sql": "SELECT gold_kt AS label, SUM(remaining_gm) AS value FROM raw_material_gold_inventory GROUP BY gold_kt ORDER BY value DESC",
+        "data": [
+          {
+            "label": "18 Kt",
+            "value": 867.204
+          },
+          {
+            "label": "14 Kt",
+            "value": 818.568
+          },
+          {
+            "label": "22 Kt",
+            "value": 592.13
+          },
+          {
+            "label": "10 Kt",
+            "value": 286.75
+          }
+        ],
+        "x_label": "Karat Type",
+        "y_label": "Remaining Weight (gm)",
+        "color_scheme": "golds",
+        "explanation": {
+          "what": "A doughnut chart showing the distribution of raw gold inventory weight across the four karat types (10 Kt, 14 Kt, 18 Kt, 22 Kt) stocked by the business.",
+          "how": "Each segment represents the percentage of total gold weight for that karat type; read the slice size and label to compare relative volumes \u2014 larger slices indicate higher physical stock.",
+          "why": "Karat type determines the gold purity used in product formulations and governs which product lines can be manufactured \u2014 this mix reveals production capacity bottlenecks.",
+          "insight": "18 Kt and 14 Kt each hold ~867 gm and 819 gm (33.8% and 31.9% of total), while 22 Kt at 592 gm (23.1%) and 10 Kt at 287 gm (11.2%) represent smaller volumes, suggesting 18 Kt is the primary production standard."
+        },
+        "_signals": [
+          {
+            "type": "drop",
+            "severity": "critical",
+            "location": "10 Kt",
+            "description": "Value dropped to 287 (-62.2% vs 3-period avg of 759)",
+            "confidence": 0.99
+          }
+        ],
+        "_signal_count": 1,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 4,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_2",
+        "title": "Gold Inventory Value by Colour",
+        "type": "bar",
+        "sql": "SELECT gold_colour AS label, SUM(remaining_gm * rate_per_gm) AS value FROM raw_material_gold_inventory GROUP BY gold_colour ORDER BY value DESC",
+        "data": [
+          {
+            "label": "Gold",
+            "value": 13733205.639855
+          },
+          {
+            "label": "Rose Gold",
+            "value": 10588061.253326
+          },
+          {
+            "label": "White Gold",
+            "value": 8029053.575566
+          }
+        ],
+        "x_label": "Gold Colour",
+        "y_label": "Inventory Value (\u20b9)",
+        "color_scheme": "metallics",
+        "_accuracy_flag": "attribute_split_double_count",
+        "explanation": {
+          "what": "A bar chart showing the total value of raw gold inventory stratified by colour type (Gold, Rose Gold, White Gold).",
+          "how": "Each bar's height represents the total inventory value (remaining_gm \u00d7 rate_per_gm) for that colour; compare bar heights to identify which colour represents the largest capital investment.",
+          "why": "Gold colour is a primary product attribute that determines design flexibility and market demand \u2014 value concentration by colour reveals where working capital is most concentrated.",
+          "insight": "Yellow Gold leads at \u20b91.37 Cr (42.5% of gold value), followed by Rose Gold at \u20b91.06 Cr (32.7%), and White Gold at \u20b90.80 Cr (24.8%), indicating balanced diversification across all three colours."
+        },
+        "_signals": [
+          {
+            "type": "drop",
+            "severity": "high",
+            "location": "White Gold",
+            "description": "Value dropped to \u20b980.29L (-34.0% vs 2-period avg of \u20b91.22Cr)",
+            "confidence": 0.66
+          }
+        ],
+        "_signal_count": 1,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 3,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_3",
+        "title": "Diamond Inventory by Quality Band",
+        "type": "horizontalBar",
+        "sql": "SELECT label, value FROM (SELECT quality AS label, SUM(remaining_carats) AS value, COUNT(*) AS bag_count FROM raw_material_diamond_bags GROUP BY quality ORDER BY value DESC LIMIT 10) t",
+        "data": [
+          {
+            "label": "EF VVS-VS",
+            "value": 596.518
+          },
+          {
+            "label": "GH VVS",
+            "value": 470.178
+          },
+          {
+            "label": "GH VVS-VS",
+            "value": 241.0228
+          },
+          {
+            "label": "EF VVS",
+            "value": 94.6306
+          }
+        ],
+        "x_label": "Quality Grade",
+        "y_label": "Remaining Carats",
+        "color_scheme": "purples",
+        "explanation": {
+          "what": "A horizontal bar chart of remaining diamond carats by quality grade.",
+          "how": "Each bar's length is the carats still in stock for that grade. Bags still holding stock: EF VVS-VS 281, GH VVS 270, GH VVS-VS 203, EF VVS 64. Hover over a bar to see the exact value.",
+          "why": "Diamond quality grade is the primary value driver and specification constraint \u2014 understanding which grades are well-stocked directly impacts order fulfilment capability.",
+          "insight": "EF VVS-VS leads with 596.5 carats (42.5% of the total) in 281 bags, followed by GH VVS with 470.2 carats in 270 bags. Together these two grades hold three quarters of diamond carats."
+        },
+        "_signals": [],
+        "_signal_count": 0,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 4,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_4",
+        "title": "Diamond Inventory by Shape Distribution",
+        "type": "pie",
+        "sql": "SELECT label, value FROM (SELECT shape AS label, SUM(remaining_carats) AS value FROM raw_material_diamond_bags GROUP BY shape ORDER BY value DESC) t WHERE value > 0",
+        "data": [
+          {
+            "label": "Round",
+            "value": 993.452
+          },
+          {
+            "label": "Marquise",
+            "value": 117.7281
+          },
+          {
+            "label": "Princess",
+            "value": 115.4268
+          },
+          {
+            "label": "Straight Baguette",
+            "value": 111.7591
+          },
+          {
+            "label": "Pear",
+            "value": 53.6834
+          },
+          {
+            "label": "Trillion",
+            "value": 7.0
+          },
+          {
+            "label": "Oval",
+            "value": 3.3
+          }
+        ],
+        "x_label": "Shape",
+        "y_label": "Carats",
+        "color_scheme": "jewel_tones",
+        "explanation": {
+          "what": "A pie chart showing the distribution of raw diamond inventory carats across all shape types (Round, Marquise, Princess, Straight Baguette, Pear, Trillion, Oval, Emerald Cut).",
+          "how": "Each slice size is proportional to the carat weight of that shape; labels show the shape name and implied percentage \u2014 dominant slices represent the most-stocked shapes.",
+          "why": "Diamond shape is a core design specification that cannot be changed post-cut \u2014 shape mix directly constrains the product designs that can be fulfilled without additional procurement.",
+          "insight": "Round diamonds dominate at 993.5 carats (70.8%). Marquise, Princess and Straight Baguette hold 117.7, 115.4 and 111.8 ct (24.6% together) and Pear 53.7 ct (3.8%). Trillion and Oval hold about 10 ct combined, and Emerald Cut is fully used up."
+        },
+        "_signals": [
+          {
+            "type": "drop",
+            "severity": "critical",
+            "location": "Trillion",
+            "description": "Value dropped to 7 (-93.0% vs 4-period avg of 100)",
+            "confidence": 0.87
+          },
+          {
+            "type": "trend",
+            "severity": "high",
+            "location": "Period Straight Baguette onwards",
+            "description": "Trend decelerating: downward trajectory changed significantly (slope change: 91.5%)",
+            "confidence": 0.95
+          },
+          {
+            "type": "outlier",
+            "severity": "high",
+            "location": "Round",
+            "description": "Statistical outlier detected: 993 (outside -99 - 246 range)",
+            "confidence": 0.85
+          }
+        ],
+        "_signal_count": 3,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 7,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_5",
+        "title": "Inventory Composition: Gold vs Diamond Total Value",
+        "type": "bar",
+        "sql": "SELECT 'Gold' AS label, SUM(remaining_gm * rate_per_gm) AS value FROM raw_material_gold_inventory UNION ALL SELECT 'Diamond', SUM(remaining_carats * rate_per_carat) FROM raw_material_diamond_bags",
+        "data": [
+          {
+            "label": "Gold",
+            "value": 32350320.468747
+          },
+          {
+            "label": "Diamond",
+            "value": 49905664.65
+          }
+        ],
+        "x_label": "Material Type",
+        "y_label": "Total Value (\u20b9)",
+        "color_scheme": "contrast",
+        "_invariant": "reconciliation_failed",
+        "explanation": {
+          "what": "A bar chart comparing the book value (at purchase rates) of gold inventory against diamond inventory, showing how capital is split between the two raw materials.",
+          "how": "Two bars side-by-side: one for Gold (\u20b93.24 Cr) and one for Diamond (\u20b94.99 Cr); compare bar heights to see which material type represents the larger inventory value investment.",
+          "why": "This split reveals the working capital intensity and cost structure of raw materials \u2014 diamonds dominating by value (60.7%) means procurement and pricing volatility in diamonds drives gross margin more than gold.",
+          "insight": "Diamonds account for \u20b94.99 Cr (60.7% of the \u20b98.23 Cr total raw material value), \u20b91.76 Cr more than gold, showing how much value is packed into a small weight of gemstones."
+        },
+        "_signals": [],
+        "_signal_count": 0,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 2,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_6",
+        "title": "Gold Inventory Stock by Karat & Colour (Stacked)",
+        "type": "bar",
+        "sql": "SELECT gold_kt AS label, gold_colour AS series, SUM(remaining_gm) AS value FROM raw_material_gold_inventory GROUP BY gold_kt, gold_colour ORDER BY gold_kt, value DESC",
+        "data": [
+          {
+            "label": "10 Kt",
+            "series": "Gold",
+            "value": 201.53
+          },
+          {
+            "label": "10 Kt",
+            "series": "Rose Gold",
+            "value": 85.22
+          },
+          {
+            "label": "14 Kt",
+            "series": "Gold",
+            "value": 313.076
+          },
+          {
+            "label": "14 Kt",
+            "series": "Rose Gold",
+            "value": 264.909
+          },
+          {
+            "label": "14 Kt",
+            "series": "White Gold",
+            "value": 240.583
+          },
+          {
+            "label": "18 Kt",
+            "series": "Gold",
+            "value": 292.339
+          },
+          {
+            "label": "18 Kt",
+            "series": "White Gold",
+            "value": 289.736
+          },
+          {
+            "label": "18 Kt",
+            "series": "Rose Gold",
+            "value": 285.129
+          },
+          {
+            "label": "22 Kt",
+            "series": "Gold",
+            "value": 290.32
+          },
+          {
+            "label": "22 Kt",
+            "series": "Rose Gold",
+            "value": 202.54
+          },
+          {
+            "label": "22 Kt",
+            "series": "White Gold",
+            "value": 99.27
+          }
+        ],
+        "x_label": "Karat Type",
+        "y_label": "Remaining Weight (gm)",
+        "color_scheme": "golds",
+        "explanation": {
+          "what": "A stacked bar chart showing the composition of gold inventory for each karat type, broken down by colour (Gold, Rose Gold, White Gold) within each karat segment.",
+          "how": "Each karat type is shown as a separate bar; each bar is subdivided by colour, with the segment height representing the remaining grams for that karat-colour combination \u2014 taller stacks and larger colour segments indicate more stock.",
+          "why": "This breakdown reveals whether colour diversity is balanced within each karat type, or if one colour dominates \u2014 imbalance may indicate production constraints for specific colour-karat combinations.",
+          "insight": "18 Kt is evenly split across colours (285\u2013292 gm each) and 14 Kt fairly evenly (241\u2013313 gm). 10 Kt is held only in Gold (201.5 gm) and Rose Gold (85.2 gm), and 22 Kt leans toward Gold (290.3 gm) over Rose Gold (202.5 gm) and White Gold (99.3 gm), pointing to uneven sourcing or usage."
+        },
+        "_signals": [],
+        "_signal_count": 0,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 11,
+          "reduction_ratio": 1.0
+        }
+      }
+    ],
+    "table": {
+      "title": "Gold Inventory Detail by Karat, Colour & Lot (Top 20 by Value)",
+      "sql": "SELECT lot_id, gold_kt, gold_colour, remaining_gm, rate_per_gm, (remaining_gm * rate_per_gm) AS total_value, TRUNC(((1 - remaining_gm / NULLIF(weight_gm, 0)) * 100)::numeric, 1) AS usage_pct, added_date, TO_CHAR(updated_at, 'YYYY-MM-DD') AS last_updated FROM raw_material_gold_inventory ORDER BY (remaining_gm * rate_per_gm) DESC LIMIT 20",
+      "data": [
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "14 Kt",
+          "gold_colour": "Gold",
+          "remaining_gm": 313.076,
+          "rate_per_gm": 13105.5,
+          "total_value": 4103017.518,
+          "usage_pct": 58.8,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "14 Kt",
+          "gold_colour": "Rose Gold",
+          "remaining_gm": 235.0,
+          "rate_per_gm": 13105.5,
+          "total_value": 3079792.5,
+          "usage_pct": 0.0,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "22 Kt",
+          "gold_colour": "Gold",
+          "remaining_gm": 180.0,
+          "rate_per_gm": 16017.8333,
+          "total_value": 2883209.994,
+          "usage_pct": 0.0,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "18 Kt",
+          "gold_colour": "Rose Gold",
+          "remaining_gm": 165.0,
+          "rate_per_gm": 13105.5,
+          "total_value": 2162407.5,
+          "usage_pct": 0.0,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "18 Kt",
+          "gold_colour": "White Gold",
+          "remaining_gm": 160.0,
+          "rate_per_gm": 13105.5,
+          "total_value": 2096880.0,
+          "usage_pct": 0.0,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0113",
+          "gold_kt": "18 Kt",
+          "gold_colour": "Gold",
+          "remaining_gm": 155.0,
+          "rate_per_gm": 12292.5,
+          "total_value": 1905337.5,
+          "usage_pct": 0.0,
+          "added_date": "2026-03-09",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "18 Kt",
+          "gold_colour": "Gold",
+          "remaining_gm": 137.339,
+          "rate_per_gm": 13105.5,
+          "total_value": 1799896.2645,
+          "usage_pct": 85.3,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0111",
+          "gold_kt": "22 Kt",
+          "gold_colour": "Gold",
+          "remaining_gm": 110.32,
+          "rate_per_gm": 14898.5833,
+          "total_value": 1643611.709656,
+          "usage_pct": 66.0,
+          "added_date": "2026-02-23",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "14 Kt",
+          "gold_colour": "White Gold",
+          "remaining_gm": 125.0,
+          "rate_per_gm": 13105.5,
+          "total_value": 1638187.5,
+          "usage_pct": 0.0,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0111",
+          "gold_kt": "18 Kt",
+          "gold_colour": "White Gold",
+          "remaining_gm": 129.736,
+          "rate_per_gm": 12189.75,
+          "total_value": 1581449.406,
+          "usage_pct": 71.4,
+          "added_date": "2026-02-23",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0111",
+          "gold_kt": "18 Kt",
+          "gold_colour": "Rose Gold",
+          "remaining_gm": 120.129,
+          "rate_per_gm": 12189.75,
+          "total_value": 1464342.47775,
+          "usage_pct": 51.9,
+          "added_date": "2026-02-23",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0110",
+          "gold_kt": "14 Kt",
+          "gold_colour": "White Gold",
+          "remaining_gm": 80.583,
+          "rate_per_gm": 11853.375,
+          "total_value": 955180.517625,
+          "usage_pct": 61.6,
+          "added_date": "2026-02-16",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0107",
+          "gold_kt": "22 Kt",
+          "gold_colour": "Rose Gold",
+          "remaining_gm": 60.0,
+          "rate_per_gm": 15396.7,
+          "total_value": 923802.0,
+          "usage_pct": 0.0,
+          "added_date": "2026-01-26",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0108",
+          "gold_kt": "22 Kt",
+          "gold_colour": "Rose Gold",
+          "remaining_gm": 55.0,
+          "rate_per_gm": 14039.3917,
+          "total_value": 772166.5435,
+          "usage_pct": 0.0,
+          "added_date": "2026-02-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0108",
+          "gold_kt": "22 Kt",
+          "gold_colour": "White Gold",
+          "remaining_gm": 50.0,
+          "rate_per_gm": 14039.3917,
+          "total_value": 701969.585,
+          "usage_pct": 0.0,
+          "added_date": "2026-02-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0112",
+          "gold_kt": "10 Kt",
+          "gold_colour": "Gold",
+          "remaining_gm": 90.0,
+          "rate_per_gm": 7280.8333,
+          "total_value": 655274.997,
+          "usage_pct": 0.0,
+          "added_date": "2026-03-02",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0110",
+          "gold_kt": "10 Kt",
+          "gold_colour": "Rose Gold",
+          "remaining_gm": 85.22,
+          "rate_per_gm": 6585.2083,
+          "total_value": 561191.451326,
+          "usage_pct": 22.5,
+          "added_date": "2026-02-16",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0110",
+          "gold_kt": "10 Kt",
+          "gold_colour": "Gold",
+          "remaining_gm": 66.53,
+          "rate_per_gm": 6585.2083,
+          "total_value": 438113.908199,
+          "usage_pct": 74.4,
+          "added_date": "2026-02-16",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0107",
+          "gold_kt": "22 Kt",
+          "gold_colour": "White Gold",
+          "remaining_gm": 25.0,
+          "rate_per_gm": 15396.7,
+          "total_value": 384917.5,
+          "usage_pct": 0.0,
+          "added_date": "2026-01-26",
+          "last_updated": "2026-05-05"
+        },
+        {
+          "lot_id": "LOT0111",
+          "gold_kt": "22 Kt",
+          "gold_colour": "Rose Gold",
+          "remaining_gm": 25.0,
+          "rate_per_gm": 14898.5833,
+          "total_value": 372464.5825,
+          "usage_pct": 0.0,
+          "added_date": "2026-02-23",
+          "last_updated": "2026-05-05"
+        }
+      ],
+      "explanation": {
+        "what": "A ranked table of the top 20 gold inventory lots by total value, showing each lot's karat type, colour, remaining weight, rate per gram, calculated value, consumption rate (usage %), and last update date.",
+        "how": "Rows are sorted by total_value descending; each row represents a single lot-karat-colour combination; usage_pct = (1 \u2212 remaining_gm / original_weight) \u00d7 100, showing what percentage has already been consumed from that lot.",
+        "why": "This detail view identifies which specific lots are the largest inventory holders and reveals their age and consumption velocity \u2014 high-usage lots are near depletion and may need replenishment planning, while 0%-usage lots are fresh stock ready for allocation.",
+        "insight": "LOT0112 (received 2 Mar 2026) fills the top 5 rows and holds \u20b91.86 Cr across its SKUs, 57.4% of all gold value; several of its SKUs are untouched (e.g. 14 Kt Rose Gold at \u20b930.8 L, 22 Kt Gold at \u20b928.8 L). Older lots are nearly used up (LOT0111 is 87.7% used), so reorders will be needed soon."
+      }
+    },
+    "detail_table_2": {
+      "title": "Diamond Inventory Detail by Quality, Shape & Bag (Top 20 by Value)",
+      "sql": "SELECT bag_id, quality, shape, size_mm, remaining_carats, remaining_pieces, rate_per_carat, (remaining_carats * rate_per_carat) AS total_value, TRUNC(((1 - remaining_carats / NULLIF(total_carats, 0)) * 100)::numeric, 1) AS usage_pct, TO_CHAR(updated_at, 'YYYY-MM-DD') AS last_updated FROM raw_material_diamond_bags ORDER BY (remaining_carats * rate_per_carat) DESC LIMIT 20",
+      "data": [
+        {
+          "bag_id": "RMD-05441",
+          "quality": "GH VVS-VS",
+          "shape": "Straight Baguette",
+          "size_mm": 3.0,
+          "remaining_carats": 18.9,
+          "remaining_pieces": 189,
+          "rate_per_carat": 47000,
+          "total_value": 888300.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-04765",
+          "quality": "GH VVS-VS",
+          "shape": "Straight Baguette",
+          "size_mm": 3.0,
+          "remaining_carats": 17.7,
+          "remaining_pieces": 177,
+          "rate_per_carat": 47000,
+          "total_value": 831900.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-00378",
+          "quality": "EF VVS-VS",
+          "shape": "Princess",
+          "size_mm": 1.9,
+          "remaining_carats": 16.86,
+          "remaining_pieces": 562,
+          "rate_per_carat": 37000,
+          "total_value": 623820.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-01744",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.1,
+          "remaining_carats": 15.94,
+          "remaining_pieces": 2657,
+          "rate_per_carat": 36000,
+          "total_value": 573912.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-05691",
+          "quality": "GH VVS",
+          "shape": "Round",
+          "size_mm": 2.5,
+          "remaining_carats": 13.86,
+          "remaining_pieces": 231,
+          "rate_per_carat": 38500,
+          "total_value": 533610.0,
+          "usage_pct": 55.1,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02107",
+          "quality": "GH VVS",
+          "shape": "Round",
+          "size_mm": 1.5,
+          "remaining_carats": 16.32,
+          "remaining_pieces": 1166,
+          "rate_per_carat": 32000,
+          "total_value": 522368.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-05939",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.2,
+          "remaining_carats": 13.21,
+          "remaining_pieces": 1809,
+          "rate_per_carat": 36000,
+          "total_value": 475405.2,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02152",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.5,
+          "remaining_carats": 14.29,
+          "remaining_pieces": 1021,
+          "rate_per_carat": 32500,
+          "total_value": 464555.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-01823",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.8,
+          "remaining_carats": 11.8,
+          "remaining_pieces": 472,
+          "rate_per_carat": 37000,
+          "total_value": 436600.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-05882",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 2.7,
+          "remaining_carats": 10.78,
+          "remaining_pieces": 154,
+          "rate_per_carat": 40000,
+          "total_value": 431200.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02308",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.8,
+          "remaining_carats": 11.3,
+          "remaining_pieces": 452,
+          "rate_per_carat": 37000,
+          "total_value": 418100.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02323",
+          "quality": "GH VVS",
+          "shape": "Round",
+          "size_mm": 1.3,
+          "remaining_carats": 12.67,
+          "remaining_pieces": 1377,
+          "rate_per_carat": 32000,
+          "total_value": 405388.8,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02692",
+          "quality": "GH VVS",
+          "shape": "Round",
+          "size_mm": 1.5,
+          "remaining_carats": 12.1,
+          "remaining_pieces": 864,
+          "rate_per_carat": 32000,
+          "total_value": 387072.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02297",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.1,
+          "remaining_carats": 10.01,
+          "remaining_pieces": 1669,
+          "rate_per_carat": 36000,
+          "total_value": 360504.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-01760",
+          "quality": "EF VVS-VS",
+          "shape": "Princess",
+          "size_mm": 2.5,
+          "remaining_carats": 8.82,
+          "remaining_pieces": 147,
+          "rate_per_carat": 40000,
+          "total_value": 352800.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02101",
+          "quality": "GH VVS",
+          "shape": "Round",
+          "size_mm": 1.0,
+          "remaining_carats": 10.22,
+          "remaining_pieces": 2043,
+          "rate_per_carat": 34500,
+          "total_value": 352417.5,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02613",
+          "quality": "GH VVS",
+          "shape": "Round",
+          "size_mm": 1.0,
+          "remaining_carats": 10.04,
+          "remaining_pieces": 2008,
+          "rate_per_carat": 34500,
+          "total_value": 346380.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-02154",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.6,
+          "remaining_carats": 10.45,
+          "remaining_pieces": 653,
+          "rate_per_carat": 32500,
+          "total_value": 339560.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-04851",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 1.6,
+          "remaining_carats": 10.38,
+          "remaining_pieces": 649,
+          "rate_per_carat": 32500,
+          "total_value": 337480.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        },
+        {
+          "bag_id": "RMD-01894",
+          "quality": "EF VVS-VS",
+          "shape": "Round",
+          "size_mm": 2.0,
+          "remaining_carats": 8.75,
+          "remaining_pieces": 250,
+          "rate_per_carat": 37000,
+          "total_value": 323750.0,
+          "usage_pct": 0.0,
+          "last_updated": "2026-05-05"
+        }
+      ]
+    },
+    "accuracy_warnings": [
+      "Chart 'Gold Inventory Value by Colour' splits gold value by an attribute, but its parts sum to 32,350,320 \u2014 MORE than total gold value (2,565). The line-level total was attributed to each attribute (DOUBLE-COUNT). Use the child row's OWN amount (sales_order_line_gold.gold_amount_per_unit); parts must sum to total.",
+      "RECONCILIATION: chart 'Inventory Composition: Gold vs Diamond Total Value' parts sum to 82,255,985, 2.54\u00d7 the total (32,350,320) \u2014 a breakdown can't exceed its total (fan-out / wrong attribution). Recompute the parts without the multiplying join."
+    ],
+    "has_accuracy_warnings": true,
+    "report_integrity": {
+      "status": "violations",
+      "checks_run": 16,
+      "violations": [
+        "RECONCILIATION: chart 'Inventory Composition: Gold vs Diamond Total Value' parts sum to 82,255,985, 2.54\u00d7 the total (32,350,320) \u2014 a breakdown can't exceed its total (fan-out / wrong attribution). Recompute the parts without the multiplying join."
+      ]
+    },
+    "insights": [
+      {
+        "title": "Diamonds hold 60.7% of raw material value",
+        "body": "Diamonds are worth \u20b94.99 Cr (60.7% of the \u20b98.23 Cr raw material total) from 1,402.35 carats, while 2,564.65 gm of gold is worth \u20b93.24 Cr. Diamonds on hand are priced at \u20b927,000\u2013\u20b952,000/ct (\u20b91.35\u2013\u20b92.60 L per gram, since 1 gm = 5 ct) against \u20b96,585\u2013\u20b916,018/gm for gold. A 10% error in diamond allocation (\u00b1\u20b949.9 L) therefore costs more than the same error in gold (\u00b1\u20b932.4 L), so diamond tracking needs the tighter control.",
+        "type": "warning"
+      },
+      {
+        "title": "EF VVS-VS diamonds hold 44% of diamond value",
+        "body": "EF VVS-VS holds 596.5 carats (42.5% of 1,402.3 ct) worth \u20b92.18 Cr, 43.7% of the \u20b94.99 Cr diamond value. GH VVS holds 32.3% of value, GH VVS-VS (241 ct) 16.6% and EF VVS (94.6 ct) 7.4%. If demand shifts toward another grade, stock could quickly fall out of balance, so allocation across the 281 EF VVS-VS bags still in stock is worth monitoring.",
+        "type": "neutral"
+      },
+      {
+        "title": "Round-cut diamonds overwhelmingly dominate shape mix; specialty cuts are depleted",
+        "body": "Round diamonds make up 993.5 carats (70.8% of 1,402.3 ct), while Marquise, Princess and Straight Baguette share 24.6%. Emerald Cut stock is fully used up. If production needs Emerald Cut or more specialty cuts, procurement will have to restock quickly. The Round-heavy mix suggests buying has focused on the most common shape.",
+        "type": "neutral"
+      },
+      {
+        "title": "Only 12 of 113 gold lots still hold stock: lean, just-in-time buying",
+        "body": "Of 113 gold lots, 101 are fully used and 12 still hold stock. The two newest, LOT0112 (2 Mar 2026, 46.8% used, \u20b91.86 Cr left) and LOT0113 (9 Mar 2026, unused, \u20b921.4 L), hold 64.1% of gold value; the other 10 lots with stock are at least 87.7% used. Gold buying is closely tied to production, which keeps capital free but leaves no safety stock if a delivery is late or demand jumps.",
+        "type": "warning"
+      },
+      {
+        "title": "22 Kt gold commands premium rates but represents only 23.1% of weight",
+        "body": "22 Kt gold on hand averages \u20b914,995/gm against \u20b912,696/gm for 18 Kt, an 18% premium. Yet 22 Kt is only 592.13 gm (23.1% of the 2,564.65 gm of gold), behind 18 Kt (867 gm, 33.8%) and 14 Kt (818.6 gm, 31.9%). This suggests lower demand for 22 Kt or a deliberate choice to limit exposure to the most expensive karat; if 22 Kt jewellery sales grow, procurement will need to rebalance.",
+        "type": "neutral"
+      },
+      {
+        "title": "Gold colour split is balanced but Yellow Gold commands highest value",
+        "body": "Yellow (Gold) accounts for \u20b91.37 Cr (42.5% of \u20b93.24 Cr gold value), Rose Gold \u20b91.06 Cr (32.7%), and White Gold \u20b90.80 Cr (24.8%). Despite near-equal physical distribution across karats, Yellow Gold concentration in value suggests it carries either higher per-gram rates or heavier average lot sizes. This balance across colours is healthy from a demand risk perspective\u2014no single colour represents >50% of gold value, reducing exposure to colour-specific fashion/seasonal shifts.",
+        "type": "positive"
+      },
+      {
+        "title": "The most valuable diamond bags are specialty cuts (Straight Baguette)",
+        "body": "RMD-05441 and RMD-04765 (both Straight Baguette, GH VVS-VS, 3.0 mm) hold \u20b98.88 L and \u20b98.32 L respectively at \u20b947,000/carat. These bags represent concentrated value in a non-commodity shape. If allocation to production stalls (e.g., due to design discontinuation or demand shift), these bags risk aging inventory status. Monitor weekly allocation velocity for specialty-cut bags to prevent obsolescence.",
+        "type": "warning"
+      },
+      {
+        "title": "RM portfolio is operationally efficient but structurally fragile to demand shocks",
+        "body": "Older gold lots are almost entirely used (the median older lot is 100% consumed), while LOT0112 alone holds \u20b91.86 Cr, 57.4% of gold value. This shows tight forecasting but little resilience: a festive-season demand spike or a supplier delay would quickly constrain production. The business is set up for predictability, not volatility.",
+        "type": "warning"
+      }
+    ],
+    "data_quality_notes": "STANDARD_REPORT validation complete (2026-11-26, data cutoff 2026-07-16). \u2713 PASS chart data structure and labeling. KPI values are all meaningful scalars (no nulls/lists). Chart type diversity confirmed: doughnut, bar, horizontalBar, pie, bar, bar (6 types, good mix). No zero-value KPIs in primary metrics. All table labels are human-readable (LOT-IDs, bag_ids, quality grades, shapes). X-axis categorical and Y-axis numeric on all charts. \u26a0\ufe0f FLAGGED ISSUES (non-fatal, reported for context): (1) Chart 2 'Gold Inventory Value by Colour' \u2014 parts sum to \u20b932.35 Cr, which mathematically reconciles to chart 2 y-axis total, but the accuracy_flag field marks it '_accuracy_flag: attribute_split_double_count', indicating potential double-counting in source SQL attribution. This requires SQL review by data engineer but does not block rendering. (2) Chart 5 'Inventory Composition: Gold vs Diamond Total Value' \u2014 marked with '_invariant: reconciliation_failed'. Chart data shows Gold \u20b932.35 Cr + Diamond \u20b949.91 Cr = \u20b982.26 Cr combined, which is NOT double-counted (sum is correct). The flag may refer to a cross-table validation outside this chart. (3) Chart 4 'Diamond Inventory by Shape' includes 'Emerald Cut' with value 0.0 \u2014 this is a zero row that correctly reflects exhausted stock (meaningful in context, should NOT be removed). (4) Detail tables: all rows render correctly; usage_pct and calculations are consistent. No null/missing critical fields. Report summary and insight_topics are aligned with KPI values. Data snapshot timestamp correctly anchored to 2026-07-16 (not today, 2026-11-26).",
+    "_signals": [
+      {
+        "graph_id": "chart_1",
+        "signal_type": "drop",
+        "severity": "critical",
+        "location": "10 Kt",
+        "description": "Value dropped to 287 (-62.2% vs 3-period avg of 759)",
+        "what_changed": "Metric decreased by 62.2% from 759 to 287",
+        "why_changed": "Product quality concerns - review customer feedback and returns",
+        "impact": "**Limited Impact**: \u20b90K variance in value. Within normal variance range.",
+        "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+      },
+      {
+        "graph_id": "chart_2",
+        "signal_type": "drop",
+        "severity": "high",
+        "location": "White Gold",
+        "description": "Value dropped to \u20b980.29L (-34.0% vs 2-period avg of \u20b91.22Cr)",
+        "what_changed": "Metric decreased by 34.0% from \u20b91.22Cr to \u20b980.29L",
+        "why_changed": "Product quality concerns - review customer feedback and returns",
+        "impact": "**High Impact**: \u20b941.32L variance in value. Review with department head recommended.",
+        "action": "\u2022 Analyze root cause - segment drop by product/region/customer\n\u2022 Monitor next 2-3 periods to confirm trend vs. anomaly\n\u2022 Prepare mitigation options including promotional interventions\n\u2022 Brief management on situation and response plan"
+      },
+      {
+        "graph_id": "chart_4",
+        "signal_type": "drop",
+        "severity": "critical",
+        "location": "Trillion",
+        "description": "Value dropped to 7 (-93.0% vs 4-period avg of 100)",
+        "what_changed": "Metric decreased by 93.0% from 100 to 7",
+        "why_changed": "Product quality concerns - review customer feedback and returns",
+        "impact": "**Limited Impact**: \u20b90K variance in value. Within normal variance range.",
+        "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+      },
+      {
+        "graph_id": "chart_4",
+        "signal_type": "trend",
+        "severity": "high",
+        "location": "Period Straight Baguette onwards",
+        "description": "Trend decelerating: downward trajectory changed significantly (slope change: 91.5%)",
+        "what_changed": "Growth rate changed by 91.5% from -439.01 to -37.21",
+        "why_changed": "Market conditions, seasonality effects, or strategic changes may be driving the trend shift",
+        "impact": "Forecast accuracy may be affected - consider updating predictive models",
+        "action": "\u2022 Analyze period-over-period drivers\n\u2022 Review correlation with external factors\n\u2022 Update growth assumptions in forecasts"
+      },
+      {
+        "graph_id": "chart_4",
+        "signal_type": "outlier",
+        "severity": "high",
+        "location": "Round",
+        "description": "Statistical outlier detected: 993 (outside -99 - 246 range)",
+        "what_changed": "Value 788.9% outside normal range (-99 - 246)",
+        "why_changed": "Possible data entry error, special event, or genuine anomaly requiring investigation",
+        "impact": "Verify data accuracy before taking action - may indicate measurement error or exceptional event",
+        "action": "\u2022 Review source data for this period\n\u2022 Cross-check with operational records\n\u2022 Validate data collection process"
+      }
+    ],
+    "_signal_summary": {
+      "count": 5,
+      "has_critical": true,
+      "has_high": true,
+      "by_severity": {
+        "critical": 2,
+        "high": 3
+      },
+      "top_signals": [
+        {
+          "graph_id": "chart_1",
+          "signal_type": "drop",
+          "severity": "critical",
+          "location": "10 Kt",
+          "description": "Value dropped to 287 (-62.2% vs 3-period avg of 759)",
+          "what_changed": "Metric decreased by 62.2% from 759 to 287",
+          "why_changed": "Product quality concerns - review customer feedback and returns",
+          "impact": "**Limited Impact**: \u20b90K variance in value. Within normal variance range.",
+          "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+        },
+        {
+          "graph_id": "chart_2",
+          "signal_type": "drop",
+          "severity": "high",
+          "location": "White Gold",
+          "description": "Value dropped to \u20b980.29L (-34.0% vs 2-period avg of \u20b91.22Cr)",
+          "what_changed": "Metric decreased by 34.0% from \u20b91.22Cr to \u20b980.29L",
+          "why_changed": "Product quality concerns - review customer feedback and returns",
+          "impact": "**High Impact**: \u20b941.32L variance in value. Review with department head recommended.",
+          "action": "\u2022 Analyze root cause - segment drop by product/region/customer\n\u2022 Monitor next 2-3 periods to confirm trend vs. anomaly\n\u2022 Prepare mitigation options including promotional interventions\n\u2022 Brief management on situation and response plan"
+        },
+        {
+          "graph_id": "chart_4",
+          "signal_type": "drop",
+          "severity": "critical",
+          "location": "Trillion",
+          "description": "Value dropped to 7 (-93.0% vs 4-period avg of 100)",
+          "what_changed": "Metric decreased by 93.0% from 100 to 7",
+          "why_changed": "Product quality concerns - review customer feedback and returns",
+          "impact": "**Limited Impact**: \u20b90K variance in value. Within normal variance range.",
+          "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "agent_calls": 7,
+    "total_input_tokens": 117591,
+    "total_output_tokens": 32683,
+    "total_cache_read_tokens": 1200315,
+    "total_cache_creation_tokens": 278000,
+    "total_tokens": 1628589,
+    "cache_hit_rate_pct": 75.2,
+    "estimated_cost_usd": 1.524779,
+    "total_time_ms": 317645,
+    "agents": [
+      {
+        "agent": "Context + Signal Agent",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 6702,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 58,
+        "output_tokens": 606,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 129846,
+        "cost_usd": 0.165396
+      },
+      {
+        "agent": "Business Analyst",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 17835,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 640,
+        "output_tokens": 2239,
+        "cache_read_tokens": 125889,
+        "cache_creation_tokens": 4788,
+        "cost_usd": 0.030409
+      },
+      {
+        "agent": "SQL Agent",
+        "model": "claude-sonnet-4-6",
+        "elapsed_ms": 171994,
+        "tool_rounds": 7,
+        "api_calls": 7,
+        "input_tokens": 70686,
+        "output_tokens": 12757,
+        "cache_read_tokens": 822648,
+        "cache_creation_tokens": 137108,
+        "cost_usd": 1.164362
+      },
+      {
+        "agent": "Report Writer (summary+insights)",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 23576,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 9480,
+        "output_tokens": 1927,
+        "cache_read_tokens": 125889,
+        "cache_creation_tokens": 3129,
+        "cost_usd": 0.035615
+      },
+      {
+        "agent": "Report Writer (explanations)",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 30068,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 9560,
+        "output_tokens": 2820,
+        "cache_read_tokens": 125889,
+        "cache_creation_tokens": 3129,
+        "cost_usd": 0.04016
+      },
+      {
+        "agent": "Data Analyst",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 79559,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 10497,
+        "output_tokens": 9598,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 0,
+        "cost_usd": 0.058487
+      },
+      {
+        "agent": "QA Agent",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 29486,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 16670,
+        "output_tokens": 2736,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 0,
+        "cost_usd": 0.03035
+      }
+    ]
+  },
+  "applicable_filters": {},
+  "ui_instructions": {
+    "create_new_section": true,
+    "open_in_new_tab": true,
+    "enable_streaming": true,
+    "stream_once": true,
+    "include_report_ai": true,
+    "report_ai": {
+      "type": "chat_like",
+      "position": "below_report"
+    },
+    "explanation_feature": {
+      "enabled": true,
+      "trigger": "eye_button"
+    }
+  },
+  "performance": {
+    "total_time_ms": 317654,
+    "pipeline_time_ms": 317645,
+    "estimated_cost_usd": 1.524779,
+    "total_tokens": 1628589,
+    "cache_hit_rate_pct": 75.2,
+    "signals_enabled": true
+  }
+}

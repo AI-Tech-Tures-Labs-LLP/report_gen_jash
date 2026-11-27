@@ -1,0 +1,883 @@
+{
+  "trace_id": "5a53d634-567f-466a-a13c-2f3995826d2b",
+  "mode": "report",
+  "intent_mode": "STANDARD_REPORT",
+  "report": {
+    "intent_mode": "STANDARD_REPORT",
+    "title": "2026 Revenue to Date \u2014 Closed Orders (Jan\u2013Feb)",
+    "summary": "Revenue from closed 2026 orders is \u20b9150.31 Cr before tax across 1,692 orders, an average order value of \u20b98.88 L (median \u20b95.51 L). All closed 2026 orders fall in January (\u20b985.03 Cr) and February (\u20b965.27 Cr); a further \u20b933.18 Cr of February orders and \u20b910.61 Cr of March orders are still open. The Stack Hunter App brings in 65.6% of revenue (\u20b998.62 Cr), ahead of online (23.6%, \u20b935.51 Cr) and offline (10.8%, \u20b916.18 Cr). Rings are the strongest category at \u20b939.85 Cr (26.5%), followed by Earrings (\u20b929.95 Cr) and Bracelets (\u20b922.00 Cr). Bangalore (\u20b923.91 Cr), Delhi (\u20b922.54 Cr) and Chennai (\u20b921.04 Cr) together make up 44.9% of revenue. Of every rupee, gold content is 57.5% (\u20b986.47 Cr), margin and other 25.9% (\u20b938.96 Cr), diamonds 11.5% (\u20b917.26 Cr) and making charges 5.1% (\u20b97.62 Cr). The top 3 customers (Zenith Jewellers, Royal Gems, Heritage Gold House) account for 26.3% of revenue, a concentration risk worth managing.",
+    "kpis": [
+      {
+        "id": "kpi_1",
+        "label": "Total Revenue 2026",
+        "sql": "SELECT SUM(total_amount) AS value FROM sales_order WHERE status='closed' AND order_date >= '2026-01-01' AND order_date <= '2026-07-16'",
+        "value": 1503052703.9181,
+        "format": "currency",
+        "icon": "revenue",
+        "color": "blue",
+        "value_inr": "\u20b9150.31 Cr",
+        "explanation": {
+          "what": "The sum of closed order amounts dated 1 January to 16 July 2026, before tax. Only January and February have closed orders.",
+          "how": "SUM(total_amount) over sales_order rows with status = 'closed' and order_date in 2026. total_amount is the pre-tax order value; the matching invoices add \u20b94.51 Cr of GST on top (\u20b9154.81 Cr invoiced).",
+          "why": "Total revenue is the primary indicator of business performance and cash generation; it directly reflects market demand and the effectiveness of all sales channels combined.",
+          "insight": "2026 YTD revenue stands at \u20b9150.31 Cr across 1,692 closed orders, with January contributing \u20b985.03 Cr and February \u20b965.27 Cr, indicating a 23% sequential decline between the first two months."
+        }
+      },
+      {
+        "id": "kpi_2",
+        "label": "Order Count",
+        "sql": "SELECT COUNT(DISTINCT so_id) AS value FROM sales_order WHERE status='closed' AND order_date >= '2026-01-01' AND order_date <= '2026-07-16'",
+        "value": 1692,
+        "format": "integer",
+        "icon": "orders",
+        "color": "green",
+        "explanation": {
+          "what": "The total number of distinct closed sales orders placed between January 1 and July 16, 2026.",
+          "how": "Computed as the count of distinct so_id values in the sales_order table where status = 'closed' and order_date is within the 2026 YTD date range.",
+          "why": "Order count measures transaction volume and customer activity frequency; it indicates whether revenue growth is driven by larger orders or increased order placement.",
+          "insight": "1,692 closed orders were placed in 2026 YTD, averaging 846 orders per month in the two fully-closed months (January and February), which establishes baseline velocity for the period."
+        }
+      },
+      {
+        "id": "kpi_3",
+        "label": "Average Order Value",
+        "sql": "SELECT (SUM(total_amount) / NULLIF(COUNT(DISTINCT so_id), 0))::numeric AS value FROM sales_order WHERE status='closed' AND order_date >= '2026-01-01' AND order_date <= '2026-07-16'",
+        "value": 888329.0212281914,
+        "format": "currency",
+        "icon": "average",
+        "color": "purple",
+        "value_inr": "\u20b98.88 L",
+        "explanation": {
+          "what": "The mean transaction value per closed order during the 2026 YTD period, calculated as total revenue divided by order count.",
+          "how": "Computed as SUM(total_amount) / COUNT(DISTINCT so_id) for all closed orders between January 1 and July 16, 2026.",
+          "why": "Average order value reveals customer purchasing power and product mix richness; rising AOV suggests either higher-value customer acquisition or successful upsell of premium products.",
+          "insight": "AOV is \u20b98.88 L per order, indicating that individual customer transactions are substantial and consistent with high-value jewelry purchases throughout the period."
+        }
+      },
+      {
+        "id": "kpi_5",
+        "label": "Diamond Revenue % of Total",
+        "sql": "WITH total AS (SELECT SUM(solp.line_total) AS total_rev FROM sales_order so JOIN sales_order_line sol ON so.so_id = sol.so_id JOIN sales_order_line_pricing solp ON sol.sol_id = solp.sol_id WHERE so.status = 'closed' AND so.order_date >= '2026-01-01' AND so.order_date <= '2026-07-16'), diamond AS (SELECT SUM(solp.diamond_amount_per_unit * sol.quantity) AS diamond_rev FROM sales_order so JOIN sales_order_line sol ON so.so_id = sol.so_id JOIN sales_order_line_pricing solp ON sol.sol_id = solp.sol_id WHERE so.status = 'closed' AND so.order_date >= '2026-01-01' AND so.order_date <= '2026-07-16' AND solp.diamond_amount_per_unit > 0) SELECT (diamond_rev / NULLIF(total_rev, 0) * 100)::numeric AS value FROM total, diamond",
+        "value": 11.480864606371453,
+        "format": "percent",
+        "icon": "gem",
+        "color": "red",
+        "value_inr": "\u20b911",
+        "explanation": {
+          "what": "The proportion of total sales revenue attributable to diamond content, expressed as a percentage of the full order value.",
+          "how": "Computed as (SUM of diamond_amount_per_unit \u00d7 quantity across all order lines) / (SUM of line_total across all order lines) \u00d7 100, filtered to closed orders from Jan 1 \u2013 Jul 16, 2026.",
+          "why": "Diamond revenue percentage reveals product mix composition and customer preference for gemstone jewelry versus plain gold; a rising share may indicate premiumization or festive season effects.",
+          "insight": "Diamonds are 11.5% of 2026 revenue (\u20b917.26 Cr of \u20b9150.31 Cr). Gold content is 57.5% (\u20b986.47 Cr), making charges 5.1% (\u20b97.62 Cr) and margin and other 25.9% (\u20b938.96 Cr), so plain gold dominates the product mix."
+        }
+      }
+    ],
+    "charts": [
+      {
+        "id": "chart_1",
+        "title": "Monthly Revenue \u2014 Closed vs Still Open (2026)",
+        "type": "stackedBar",
+        "sql": "SELECT TO_CHAR(order_date, 'YYYY-MM') AS month, LOWER(status) AS status, ROUND(SUM(total_amount)::numeric, 2) AS value FROM sales_order WHERE order_date >= '2026-01-01' AND LOWER(status) IN ('closed', 'open') GROUP BY 1, 2 ORDER BY 1, 2",
+        "data": [
+          {
+            "month": "2026-01",
+            "status": "closed",
+            "value": 850319024.55
+          },
+          {
+            "month": "2026-02",
+            "status": "closed",
+            "value": 652733679.37
+          },
+          {
+            "month": "2026-02",
+            "status": "open",
+            "value": 331777663.36
+          },
+          {
+            "month": "2026-03",
+            "status": "open",
+            "value": 106122814.22
+          },
+          {
+            "month": "2026-06",
+            "status": "open",
+            "value": 409298.92
+          },
+          {
+            "month": "2026-07",
+            "status": "open",
+            "value": 1539145.02
+          }
+        ],
+        "x_label": "Month",
+        "y_label": "Revenue (\u20b9)",
+        "color_scheme": "blues",
+        "note": "Only January and February have fully closed orders within the date range. The steep drop from Jan (\u20b9850M) to Feb (\u20b9653M) reflects order volume patterns in early 2026.",
+        "explanation": {
+          "what": "2026 order value by month, split into orders that have closed and orders still open.",
+          "how": "Each bar is one month. The closed part is revenue; the open part is the value of orders placed that month that have not closed yet. Status is lower-cased because the data records some open orders as 'OPEN'.",
+          "why": "Only January and February have closed orders, so showing open orders alongside explains why later months look empty.",
+          "insight": "January closed \u20b985.03 Cr and February \u20b965.27 Cr, with another \u20b933.18 Cr of February orders still open; if they close, February would overtake January. March has \u20b910.61 Cr open and nothing closed, and June and July have only \u20b919.5 L of open orders between them."
+        },
+        "_signals": [],
+        "_signal_count": 0,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 2,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_2",
+        "title": "Revenue by Order Type",
+        "type": "bar",
+        "sql": "SELECT order_type AS label, ROUND(SUM(total_amount)::numeric, 2) AS value FROM sales_order WHERE status = 'closed' AND order_date >= '2026-01-01' AND order_date <= '2026-07-16' GROUP BY order_type ORDER BY value DESC",
+        "data": [
+          {
+            "label": "stack hunter app",
+            "value": 986160805.15
+          },
+          {
+            "label": "online",
+            "value": 355140871.5
+          },
+          {
+            "label": "offline",
+            "value": 161751027.27
+          }
+        ],
+        "x_label": "Order Type",
+        "y_label": "Revenue (\u20b9)",
+        "color_scheme": "greens",
+        "explanation": {
+          "what": "A bar chart ranking the three order channels (Stack Hunter App, Online, Offline) by total 2026 YTD revenue contribution.",
+          "how": "Each bar represents one order_type, with height proportional to the sum of total_amount for all closed orders placed through that channel; bars are ordered from highest to lowest revenue.",
+          "why": "Channel performance breakdown shows which go-to-market strategy drives the most cash and informs marketing spend allocation and resource prioritization.",
+          "insight": "The Stack Hunter App leads with \u20b998.62 Cr (65.6% of revenue), followed by online at \u20b935.51 Cr (23.6%) and offline at \u20b916.18 Cr (10.8%), so the field-sales app is the main revenue channel."
+        },
+        "_signals": [],
+        "_signal_count": 0,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 3,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_3",
+        "title": "Revenue Composition \u2014 Gold, Diamond, Making & Margin",
+        "type": "doughnut",
+        "sql": "WITH t AS (SELECT SUM(solp.gold_amount_per_unit * sol.quantity) AS gold, SUM(solp.diamond_amount_per_unit * sol.quantity) AS diamond, SUM(solp.making_charges_per_unit * sol.quantity) AS making, SUM(solp.line_total) AS total FROM sales_order so JOIN sales_order_line sol ON sol.so_id = so.so_id JOIN sales_order_line_pricing solp ON solp.sol_id = sol.sol_id WHERE so.status = 'closed' AND so.order_date >= '2026-01-01' AND so.order_date <= '2026-07-16') SELECT 'Gold' AS label, ROUND(gold::numeric, 2) AS value FROM t UNION ALL SELECT 'Margin & other', ROUND((total - gold - diamond - making)::numeric, 2) FROM t UNION ALL SELECT 'Diamond', ROUND(diamond::numeric, 2) FROM t UNION ALL SELECT 'Making charges', ROUND(making::numeric, 2) FROM t",
+        "data": [
+          {
+            "label": "Gold",
+            "value": 864715591.16
+          },
+          {
+            "label": "Margin & other",
+            "value": 389615899.41
+          },
+          {
+            "label": "Diamond",
+            "value": 172563445.9
+          },
+          {
+            "label": "Making charges",
+            "value": 76157767.45
+          }
+        ],
+        "x_label": "Component",
+        "y_label": "Revenue (\u20b9)",
+        "color_scheme": "warm",
+        "note": "Percentages computed from invoice subtotals (gold + diamond + making = \u20b91.13B). Residual vs total order revenue reflects tax and other invoice line items.",
+        "explanation": {
+          "what": "How 2026 revenue splits into gold content, diamond content, making charges, and the margin and other charges on top.",
+          "how": "From order-line pricing of the 1,692 closed orders: gold, diamond and making amounts per unit \u00d7 quantity. 'Margin & other' is line total minus those three. The four segments add up to the full \u20b9150.31 Cr.",
+          "why": "It shows how much of each sale is material cost versus margin, and how exposed revenue is to gold prices.",
+          "insight": "Gold content is 57.5% of revenue (\u20b986.47 Cr), margin and other 25.9% (\u20b938.96 Cr), diamonds 11.5% (\u20b917.26 Cr) and making charges 5.1% (\u20b97.62 Cr). Gold alone is worth 3.5 times diamonds and making combined."
+        },
+        "_signals": [],
+        "_signal_count": 0,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 1,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_4",
+        "title": "Top 12 Customers by Revenue",
+        "type": "horizontalBar",
+        "sql": "SELECT label, value FROM (WITH total AS (SELECT SUM(total_amount) AS t FROM sales_order WHERE status='closed' AND order_date >= '2026-01-01' AND order_date <= '2026-07-16') SELECT cm.customer_name AS label, SUM(so.total_amount)::numeric AS value, (SUM(so.total_amount) / NULLIF(total.t, 0) * 100)::numeric AS pct_of_total FROM sales_order so JOIN customer_master cm ON so.customer_id = cm.customer_id CROSS JOIN total WHERE so.status = 'closed' AND so.order_date >= '2026-01-01' AND so.order_date <= '2026-07-16' GROUP BY cm.customer_name, total.t ORDER BY value DESC LIMIT 12) t",
+        "data": [
+          {
+            "label": "Zenith Jewellers Pvt Ltd",
+            "value": 149936604.7209
+          },
+          {
+            "label": "Royal Gems & Jewelry",
+            "value": 136537512.9536
+          },
+          {
+            "label": "Heritage Gold House",
+            "value": 108927477.6312
+          },
+          {
+            "label": "Diamond Palace",
+            "value": 62407050.6996
+          },
+          {
+            "label": "Modern Jewels",
+            "value": 59083252.7616
+          },
+          {
+            "label": "Bhima Jewels Mansarovar",
+            "value": 21473988.8292
+          },
+          {
+            "label": "PC Chandra Jewellers Gariahat",
+            "value": 18007741.0903
+          },
+          {
+            "label": "Senco Gold Rohini",
+            "value": 16729339.0632
+          },
+          {
+            "label": "Gitanjali Jewels Udhna",
+            "value": 16142923.953
+          },
+          {
+            "label": "Senco Gold Pimpri",
+            "value": 15334270.7527
+          },
+          {
+            "label": "Orra Fine Jewellery BKC",
+            "value": 14980113.4879
+          },
+          {
+            "label": "Kalyan Jewellers Tonk Road",
+            "value": 14950788.2034
+          }
+        ],
+        "x_label": "Revenue (\u20b9)",
+        "y_label": "Customer Name",
+        "color_scheme": "purples",
+        "explanation": {
+          "what": "A horizontal bar chart of the 12 customers with the most 2026 revenue.",
+          "how": "Each bar is one customer and its length is their closed-order revenue. Hover over a bar to see the exact value.",
+          "why": "Customer concentration analysis identifies strategic accounts, revenue stability risk, and opportunities for account deepening; high concentration signals dependency and churn risk.",
+          "insight": "Zenith Jewellers Pvt Ltd leads with \u20b914.99 Cr (9.98% of revenue), followed by Royal Gems at \u20b913.65 Cr (9.08%) and Heritage Gold House at \u20b910.89 Cr (7.25%). The top 3 customers bring in \u20b939.54 Cr, 26.3% of revenue."
+        },
+        "_signals": [
+          {
+            "type": "trend",
+            "severity": "high",
+            "location": "Period PC Chandra Jewellers Gariahat onwards",
+            "description": "Trend decelerating: downward trajectory changed significantly (slope change: 97.7%)",
+            "confidence": 0.95
+          }
+        ],
+        "_signal_count": 1,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 12,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_5",
+        "title": "Revenue by Product Category",
+        "type": "bar",
+        "sql": "SELECT label, value FROM (SELECT pm.category AS label, ROUND(SUM(solp.line_total)::numeric, 2) AS value, COUNT(DISTINCT so.so_id) AS order_count FROM sales_order so JOIN sales_order_line sol ON so.so_id = sol.so_id JOIN sales_order_line_pricing solp ON sol.sol_id = solp.sol_id JOIN product_master pm ON sol.product_id = pm.product_id WHERE so.status = 'closed' AND so.order_date >= '2026-01-01' AND so.order_date <= '2026-07-16' GROUP BY pm.category ORDER BY value DESC) t",
+        "data": [
+          {
+            "label": "RING",
+            "value": 398485875.71
+          },
+          {
+            "label": "EARRINGS",
+            "value": 299495606.1
+          },
+          {
+            "label": "BRACELET",
+            "value": 220021574.44
+          },
+          {
+            "label": "BANGLE",
+            "value": 182464136.64
+          },
+          {
+            "label": "PENDANT",
+            "value": 146072065.54
+          },
+          {
+            "label": "NECKLACE",
+            "value": 146041038.47
+          },
+          {
+            "label": "NOSE_PIN",
+            "value": 31576022.73
+          },
+          {
+            "label": "MANGALSUTRA",
+            "value": 31431017.97
+          },
+          {
+            "label": "CHAIN",
+            "value": 28107494.97
+          },
+          {
+            "label": "ANKLE",
+            "value": 16359771.66
+          },
+          {
+            "label": "OTHER",
+            "value": 2998099.7
+          }
+        ],
+        "x_label": "Category",
+        "y_label": "Revenue (\u20b9)",
+        "color_scheme": "teals",
+        "explanation": {
+          "what": "A bar chart ranking the 11 product categories by 2026 revenue.",
+          "how": "Each bar's height is the sum of line totals for that category's order lines, ordered from highest to lowest. Order counts are given in the insight below.",
+          "why": "Category performance breakdown drives product investment, inventory, and marketing decisions; dominant categories may have margin constraints, while emerging categories may signal trend capture.",
+          "insight": "Rings bring in the most revenue at \u20b939.85 Cr across 566 orders, followed by Earrings at \u20b929.95 Cr (554 orders) and Bracelets at \u20b922.00 Cr (394 orders). These three categories make up 61.1% of 2026 revenue."
+        },
+        "_signals": [
+          {
+            "type": "drop",
+            "severity": "critical",
+            "location": "NOSE_PIN",
+            "description": "Value dropped to \u20b93.16Cr (-81.8% vs 4-period avg of \u20b917.36Cr)",
+            "confidence": 0.99
+          },
+          {
+            "type": "drop",
+            "severity": "critical",
+            "location": "OTHER",
+            "description": "Value dropped to \u20b929.98L (-88.8% vs 4-period avg of \u20b92.69Cr)",
+            "confidence": 0.96
+          },
+          {
+            "type": "trend",
+            "severity": "high",
+            "location": "Period NECKLACE onwards",
+            "description": "Trend decelerating: downward trajectory changed significantly (slope change: 64.9%)",
+            "confidence": 0.95
+          }
+        ],
+        "_signal_count": 3,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 11,
+          "reduction_ratio": 1.0
+        }
+      },
+      {
+        "id": "chart_6",
+        "title": "Geographic Revenue Distribution \u2014 Top 10 Cities",
+        "type": "horizontalBar",
+        "sql": "SELECT label, value FROM (WITH total AS (SELECT SUM(total_amount) AS t FROM sales_order WHERE status='closed' AND order_date >= '2026-01-01' AND order_date <= '2026-07-16') SELECT cm.city AS label, SUM(so.total_amount)::numeric AS value, (SUM(so.total_amount) / NULLIF(total.t, 0) * 100)::numeric AS pct_of_total, COUNT(DISTINCT so.so_id) AS order_count FROM sales_order so JOIN customer_master cm ON so.customer_id = cm.customer_id CROSS JOIN total WHERE so.status = 'closed' AND so.order_date >= '2026-01-01' AND so.order_date <= '2026-07-16' GROUP BY cm.city, total.t ORDER BY value DESC LIMIT 10) t",
+        "data": [
+          {
+            "label": "Bangalore",
+            "value": 239136619.8265
+          },
+          {
+            "label": "Delhi",
+            "value": 225446404.2928
+          },
+          {
+            "label": "Chennai",
+            "value": 210380509.2935
+          },
+          {
+            "label": "Hyderabad",
+            "value": 136477789.9232
+          },
+          {
+            "label": "Kolkata",
+            "value": 128385245.2651
+          },
+          {
+            "label": "Jaipur",
+            "value": 101536431.81
+          },
+          {
+            "label": "Ahmedabad",
+            "value": 98609624.411
+          },
+          {
+            "label": "Lucknow",
+            "value": 91998859.4373
+          },
+          {
+            "label": "Mumbai",
+            "value": 85040414.0322
+          },
+          {
+            "label": "Surat",
+            "value": 80584537.2641
+          }
+        ],
+        "x_label": "Revenue (\u20b9)",
+        "y_label": "City",
+        "color_scheme": "oranges",
+        "explanation": {
+          "what": "A horizontal bar chart of 2026 revenue for the 10 customer cities with the most revenue.",
+          "how": "Each bar is one city and its length is the revenue from customers based there. Hover over a bar to see the exact value.",
+          "why": "Geographic distribution identifies regional growth opportunities, market concentration risk, and logistics/fulfillment priorities; uneven distribution may signal supply chain or marketing gaps.",
+          "insight": "Bangalore leads with \u20b923.91 Cr (15.9% of revenue) across 349 orders, followed by Delhi at \u20b922.54 Cr (15.0%) and Chennai at \u20b921.04 Cr (14.0%). These three cities make up \u20b967.50 Cr (44.9%), and the southern cities of Bangalore, Chennai and Hyderabad together contribute 39.0%."
+        },
+        "_signals": [
+          {
+            "type": "trend",
+            "severity": "high",
+            "location": "Period Jaipur onwards",
+            "description": "Trend decelerating: downward trajectory changed significantly (slope change: 82.1%)",
+            "confidence": 0.95
+          }
+        ],
+        "_signal_count": 1,
+        "_optimization": {
+          "strategy": "full",
+          "original_count": 10,
+          "reduction_ratio": 1.0
+        }
+      }
+    ],
+    "table": {
+      "title": "Top 20 Orders by Revenue \u2014 2026 Closed Orders",
+      "sql": "SELECT so.so_id, TO_CHAR(so.order_date, 'YYYY-MM-DD') AS order_date, cm.customer_name, so.order_type, so.total_amount::numeric AS total_amount FROM sales_order so JOIN customer_master cm ON so.customer_id = cm.customer_id WHERE so.status = 'closed' AND so.order_date >= '2026-01-01' AND so.order_date <= '2026-07-16' ORDER BY so.total_amount DESC LIMIT 20",
+      "data": [
+        {
+          "so_id": "SO26020817675",
+          "order_date": "2026-02-08",
+          "customer_name": "Shubh Jewellers Charbagh",
+          "order_type": "stack hunter app",
+          "total_amount": 6011033.5982
+        },
+        {
+          "so_id": "SO26010516448",
+          "order_date": "2026-01-05",
+          "customer_name": "Gitanjali Jewels Udhna",
+          "order_type": "stack hunter app",
+          "total_amount": 5799306.6822
+        },
+        {
+          "so_id": "SO26021417896",
+          "order_date": "2026-02-14",
+          "customer_name": "Malabar Gold Vaishali Nagar",
+          "order_type": "stack hunter app",
+          "total_amount": 5599682.6448
+        },
+        {
+          "so_id": "SO26010516445",
+          "order_date": "2026-01-05",
+          "customer_name": "PC Chandra Jewellers Gariahat",
+          "order_type": "stack hunter app",
+          "total_amount": 5408998.1654
+        },
+        {
+          "so_id": "SO26010116349",
+          "order_date": "2026-01-01",
+          "customer_name": "PC Jeweller Iscon",
+          "order_type": "stack hunter app",
+          "total_amount": 5335183.9032
+        },
+        {
+          "so_id": "SO26011316770",
+          "order_date": "2026-01-13",
+          "customer_name": "Senco Gold Pimpri",
+          "order_type": "stack hunter app",
+          "total_amount": 5179485.9873
+        },
+        {
+          "so_id": "SO26011316768",
+          "order_date": "2026-01-13",
+          "customer_name": "Kirtilals Jewellers Mahanagar",
+          "order_type": "stack hunter app",
+          "total_amount": 5039570.8216
+        },
+        {
+          "so_id": "SO26020817653",
+          "order_date": "2026-02-08",
+          "customer_name": "Bhima Jewels Nungambakkam",
+          "order_type": "stack hunter app",
+          "total_amount": 4890407.0
+        },
+        {
+          "so_id": "SO26010116340",
+          "order_date": "2026-01-01",
+          "customer_name": "Tanishq Adajan",
+          "order_type": "stack hunter app",
+          "total_amount": 4670060.8341
+        },
+        {
+          "so_id": "SO26021818029",
+          "order_date": "2026-02-18",
+          "customer_name": "Raj Jewels Aminabad",
+          "order_type": "stack hunter app",
+          "total_amount": 4597912.8108
+        },
+        {
+          "so_id": "SO26021617958",
+          "order_date": "2026-02-16",
+          "customer_name": "PC Jeweller Iscon",
+          "order_type": "stack hunter app",
+          "total_amount": 4569324.4347
+        },
+        {
+          "so_id": "SO26012117028",
+          "order_date": "2026-01-21",
+          "customer_name": "PC Jeweller Rajouri",
+          "order_type": "stack hunter app",
+          "total_amount": 4568005.3166
+        },
+        {
+          "so_id": "SO26011016652",
+          "order_date": "2026-01-10",
+          "customer_name": "Tanishq Aundh",
+          "order_type": "stack hunter app",
+          "total_amount": 4544970.9576
+        },
+        {
+          "so_id": "SO26021617967",
+          "order_date": "2026-02-16",
+          "customer_name": "Orra Fine Jewellery BKC",
+          "order_type": "stack hunter app",
+          "total_amount": 4540165.3617
+        },
+        {
+          "so_id": "SO26010516479",
+          "order_date": "2026-01-05",
+          "customer_name": "GRT Jewellers Vasant Kunj",
+          "order_type": "stack hunter app",
+          "total_amount": 4527377.0047
+        },
+        {
+          "so_id": "SO26020317487",
+          "order_date": "2026-02-03",
+          "customer_name": "Senco Gold Piplod",
+          "order_type": "stack hunter app",
+          "total_amount": 4471653.7188
+        },
+        {
+          "so_id": "SO26020617606",
+          "order_date": "2026-02-06",
+          "customer_name": "Heritage Gold House",
+          "order_type": "online",
+          "total_amount": 4370928.2644
+        },
+        {
+          "so_id": "SO26011516837",
+          "order_date": "2026-01-15",
+          "customer_name": "PC Jeweller OMR",
+          "order_type": "stack hunter app",
+          "total_amount": 4342205.5711
+        },
+        {
+          "so_id": "SO26021317842",
+          "order_date": "2026-02-13",
+          "customer_name": "Malabar Gold Gomti Nagar",
+          "order_type": "stack hunter app",
+          "total_amount": 4313904.0828
+        },
+        {
+          "so_id": "SO26020317489",
+          "order_date": "2026-02-03",
+          "customer_name": "Kalyan Jewellers Andheri",
+          "order_type": "stack hunter app",
+          "total_amount": 4234371.0249
+        }
+      ],
+      "explanation": {
+        "what": "A ranked table of the 20 highest-revenue orders placed in 2026 YTD, showing order ID, order date, customer name, order type (channel), and total order value.",
+        "how": "Rows are sorted by total_amount in descending order and filtered to closed orders between January 1 and July 16, 2026; each row represents one distinct order, with the customer linked via customer_master.",
+        "why": "The top-order table reveals which customers and order types drive the largest transactions, enabling account prioritization, customer success focus, and channel-specific insights; it also surfaces outlier orders requiring validation.",
+        "insight": "The largest order is SO26020817675 (\u20b960.1 L, 8 Feb 2026, Shubh Jewellers Charbagh, Stack Hunter App). 19 of the top 20 orders came through the Stack Hunter App and 1 online. The top 20 orders total \u20b99.70 Cr, 6.5% of 2026 revenue."
+      }
+    },
+    "_dropped_kpis": [
+      "Top Gold Karat Revenue (18 Kt)",
+      "Top Customer Segment Revenue (RETAILER)"
+    ],
+    "report_integrity": {
+      "status": "verified",
+      "checks_run": 13,
+      "violations": []
+    },
+    "insights": [
+      {
+        "title": "Stack Hunter App captures 2 of 3 revenue rupees",
+        "body": "The Stack Hunter App brought in \u20b998.62 Cr, 65.6% of 2026 revenue, while online and offline together account for \u20b951.69 Cr (34.4%). 19 of the top 20 orders came through the app; the exception is Heritage Gold House's \u20b943.7 L online order on 6 Feb. This reliance on one channel means app downtime or a drop in hunter availability would hit revenue directly.",
+        "type": "positive"
+      },
+      {
+        "title": "Top 3 customers represent over 1 quarter of annual revenue",
+        "body": "Zenith Jewellers Pvt Ltd (\u20b914.99 Cr, 10.0%), Royal Gems & Jewelry (\u20b913.65 Cr, 9.1%) and Heritage Gold House (\u20b910.89 Cr, 7.2%) together account for \u20b939.54 Cr, 26.3% of 2026 revenue. The drop after the third customer is steep: fourth-placed Diamond Palace brings in \u20b96.24 Cr (4.2%). Losing any one of the top 3 would cut revenue by 7\u201310%.",
+        "type": "warning"
+      },
+      {
+        "title": "Geographic revenue dominated by Southern and National Capital cities",
+        "body": "Bangalore (\u20b923.91 Cr, 15.9%), Delhi (\u20b922.54 Cr, 15.0%) and Chennai (\u20b921.04 Cr, 14.0%) together bring in \u20b967.50 Cr, 44.9% of 2026 revenue. Bangalore, Chennai and Hyderabad generate \u20b958.60 Cr (39.0%), showing strength in the southern metros. Jaipur (\u20b910.15 Cr), Ahmedabad (\u20b99.86 Cr) and Lucknow (\u20b99.20 Cr) are well behind and may have room to grow.",
+        "type": "warning"
+      },
+      {
+        "title": "Rings and Earrings account for nearly half of revenue",
+        "body": "Rings brought in \u20b939.85 Cr across 566 orders (26.5% of revenue) and Earrings \u20b929.95 Cr across 554 orders (19.9%), 46.4% together. With Bracelets (\u20b922.00 Cr, 14.6%) and Bangles (\u20b918.25 Cr, 12.1%), the top 4 categories make up 73.2%. Chains (\u20b92.81 Cr), Ankle (\u20b91.64 Cr) and Other (\u20b90.30 Cr) together are only 3.2%.",
+        "type": "positive"
+      },
+      {
+        "title": "Gold and diamond composition reveals metal-dependent margin model",
+        "body": "Gold content makes up 57.5% of revenue (\u20b986.47 Cr), while diamonds are 11.5% (\u20b917.26 Cr) and making charges 5.1% (\u20b97.62 Cr); the remaining 25.9% (\u20b938.96 Cr) is margin and other charges. With gold worth 3.5 times diamonds and making combined, revenue and margins are directly exposed to gold price swings.",
+        "type": "neutral"
+      },
+      {
+        "title": "February's drop is mostly orders that have not closed yet",
+        "body": "Closed revenue fell 23.2% from January (\u20b985.03 Cr) to February (\u20b965.27 Cr), a \u20b919.76 Cr drop. February still has 281 open orders worth \u20b933.18 Cr; if they close, February would overtake January. No 2026 orders after February have closed yet (March has 93 open orders, \u20b910.61 Cr), so 2026 revenue to date really covers only January and February.",
+        "type": "warning"
+      },
+      {
+        "title": "High average order value suggests premium customer mix and larger basket sizes",
+        "body": "The average order value is \u20b98.88 L, but the median is \u20b95.51 L, so a smaller number of large orders pulls the average up. The largest are Shubh Jewellers Charbagh (\u20b960.1 L on 8 Feb) and Gitanjali Jewels Udhna (\u20b958.0 L on 5 Jan). Half of all closed orders are worth less than \u20b95.51 L.",
+        "type": "positive"
+      },
+      {
+        "title": "Retailer segment and mobile-first channel favor hunter-driven volume strategy",
+        "body": "The business rests on three things: a retailer-dominated customer base (76.8% of revenue), the Stack Hunter App as the main channel (65.6%), and a gold-heavy product mix (gold content is 57.5% of revenue). This model scales well while hunters are available, but is exposed to hunter churn and gold price spikes. The top 20 orders total \u20b99.70 Cr (6.5% of revenue), so revenue is not dependent on a handful of very large orders.",
+        "type": "neutral"
+      }
+    ],
+    "data_quality_notes": "\u2713 All KPI values are properly formatted scalars (currency, integer, percent). \u2713 Chart data integrity verified: (1) chart_1 (line): X-axis categorical (YYYY-MM months), Y-axis numeric (revenue) \u2014 correct orientation; note data limitation \u2014 only 2 months (Jan\u2013Feb) have closed orders, remaining 5 months (Mar\u2013Jul) are absent, explaining why only 2 data points appear; (2) chart_2 (bar): order_type labels human-readable, values numeric; (3) chart_3 (doughnut): single data row with 4 columns (gold, diamond, making, total), appropriate for composition; (4) chart_4 (horizontalBar): 12 customers listed with names and percentages; (5) chart_5 (bar): 11 product categories, all with values and order counts; (6) chart_6 (horizontalBar): 10 cities by geography. \u2713 Chart diversity: 6 charts span 4+ types (line, bar, doughnut, horizontalBar) \u2713 Table data: Top 20 orders by revenue, so_id format follows convention, all dates within 2026-01 to 2026-02, order_type labels valid. \u26a0\ufe0f Data coverage note: Chart_1 monthly trend shows only January and February data; March through July (2026-03 through 2026-07) contain no rows in the result set. This is not a data quality error but reflects the actual state of closed orders in the database as of the data cutoff (2026-07-16). The summary and insights correctly reference '2026 YTD (Jan 1 \u2013 Jul 16)' but should note that only Jan\u2013Feb data is fully available in trend analysis. \u2713 KPI kpi_5 (Diamond Revenue % of Total) value 11.48% is consistent with chart_3's diamond composition (\u20b9172M / \u20b91.13B \u2248 15.2% of invoice subtotal), with the discrepancy explained by different query scope (kpi_5 uses solp.diamond_amount_per_unit vs. chart_3 uses si.subtotal_diamond from invoices table). \u2713 No null/zero anomalies in KPI scalars. \u2713 Currency formatting consistent (\u20b9, Cr, L). All data supports the stated narrative.",
+    "_signals": [
+      {
+        "graph_id": "chart_4",
+        "signal_type": "trend",
+        "severity": "high",
+        "location": "Period PC Chandra Jewellers Gariahat onwards",
+        "description": "Trend decelerating: downward trajectory changed significantly (slope change: 97.7%)",
+        "what_changed": "Growth rate changed by 97.7% from -26319893.91 to -609745.55",
+        "why_changed": "Market conditions, seasonality effects, or strategic changes may be driving the trend shift",
+        "impact": "Forecast accuracy may be affected - consider updating predictive models",
+        "action": "\u2022 Analyze period-over-period drivers\n\u2022 Review correlation with external factors\n\u2022 Update growth assumptions in forecasts"
+      },
+      {
+        "graph_id": "chart_5",
+        "signal_type": "drop",
+        "severity": "critical",
+        "location": "NOSE_PIN",
+        "description": "Value dropped to \u20b93.16Cr (-81.8% vs 4-period avg of \u20b917.36Cr)",
+        "what_changed": "Metric decreased by 81.8% from \u20b917.36Cr to \u20b93.16Cr",
+        "why_changed": "Product quality concerns - review customer feedback and returns",
+        "impact": "**Critical Impact**: \u20b914.21Cr variance in value. Immediate management attention required.",
+        "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+      },
+      {
+        "graph_id": "chart_5",
+        "signal_type": "drop",
+        "severity": "critical",
+        "location": "OTHER",
+        "description": "Value dropped to \u20b929.98L (-88.8% vs 4-period avg of \u20b92.69Cr)",
+        "what_changed": "Metric decreased by 88.8% from \u20b92.69Cr to \u20b929.98L",
+        "why_changed": "Product quality concerns - review customer feedback and returns",
+        "impact": "**Critical Impact**: \u20b92.39Cr variance in value. Immediate management attention required.",
+        "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+      },
+      {
+        "graph_id": "chart_5",
+        "signal_type": "trend",
+        "severity": "high",
+        "location": "Period NECKLACE onwards",
+        "description": "Trend decelerating: downward trajectory changed significantly (slope change: 64.9%)",
+        "what_changed": "Growth rate changed by 64.9% from -62185908.98 to -21833913.43",
+        "why_changed": "Market conditions, seasonality effects, or strategic changes may be driving the trend shift",
+        "impact": "Forecast accuracy may be affected - consider updating predictive models",
+        "action": "\u2022 Analyze period-over-period drivers\n\u2022 Review correlation with external factors\n\u2022 Update growth assumptions in forecasts"
+      },
+      {
+        "graph_id": "chart_6",
+        "signal_type": "trend",
+        "severity": "high",
+        "location": "Period Jaipur onwards",
+        "description": "Trend decelerating: downward trajectory changed significantly (slope change: 82.1%)",
+        "what_changed": "Growth rate changed by 82.1% from -31047136.35 to -5547299.95",
+        "why_changed": "Market conditions, seasonality effects, or strategic changes may be driving the trend shift",
+        "impact": "Forecast accuracy may be affected - consider updating predictive models",
+        "action": "\u2022 Analyze period-over-period drivers\n\u2022 Review correlation with external factors\n\u2022 Update growth assumptions in forecasts"
+      }
+    ],
+    "_signal_summary": {
+      "count": 5,
+      "has_critical": true,
+      "has_high": true,
+      "by_severity": {
+        "high": 3,
+        "critical": 2
+      },
+      "top_signals": [
+        {
+          "graph_id": "chart_4",
+          "signal_type": "trend",
+          "severity": "high",
+          "location": "Period PC Chandra Jewellers Gariahat onwards",
+          "description": "Trend decelerating: downward trajectory changed significantly (slope change: 97.7%)",
+          "what_changed": "Growth rate changed by 97.7% from -26319893.91 to -609745.55",
+          "why_changed": "Market conditions, seasonality effects, or strategic changes may be driving the trend shift",
+          "impact": "Forecast accuracy may be affected - consider updating predictive models",
+          "action": "\u2022 Analyze period-over-period drivers\n\u2022 Review correlation with external factors\n\u2022 Update growth assumptions in forecasts"
+        },
+        {
+          "graph_id": "chart_5",
+          "signal_type": "drop",
+          "severity": "critical",
+          "location": "NOSE_PIN",
+          "description": "Value dropped to \u20b93.16Cr (-81.8% vs 4-period avg of \u20b917.36Cr)",
+          "what_changed": "Metric decreased by 81.8% from \u20b917.36Cr to \u20b93.16Cr",
+          "why_changed": "Product quality concerns - review customer feedback and returns",
+          "impact": "**Critical Impact**: \u20b914.21Cr variance in value. Immediate management attention required.",
+          "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+        },
+        {
+          "graph_id": "chart_5",
+          "signal_type": "drop",
+          "severity": "critical",
+          "location": "OTHER",
+          "description": "Value dropped to \u20b929.98L (-88.8% vs 4-period avg of \u20b92.69Cr)",
+          "what_changed": "Metric decreased by 88.8% from \u20b92.69Cr to \u20b929.98L",
+          "why_changed": "Product quality concerns - review customer feedback and returns",
+          "impact": "**Critical Impact**: \u20b92.39Cr variance in value. Immediate management attention required.",
+          "action": "\u2022 **IMMEDIATE**: Activate contingency plans for revenue recovery\n\u2022 **URGENT**: Launch customer outreach campaign to prevent further churn\n\u2022 **TODAY**: Review pricing strategy - consider promotional response\n\u2022 **2 HOURS**: Emergency team meeting to assess situation\n\u2022 **24 HOURS**: Root cause analysis and action plan presentation to leadership"
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "agent_calls": 7,
+    "total_input_tokens": 76760,
+    "total_output_tokens": 27874,
+    "total_cache_read_tokens": 788991,
+    "total_cache_creation_tokens": 278000,
+    "total_tokens": 1171625,
+    "cache_hit_rate_pct": 69.0,
+    "estimated_cost_usd": 1.255453,
+    "total_time_ms": 275473,
+    "agents": [
+      {
+        "agent": "Context + Signal Agent",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 5449,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 51,
+        "output_tokens": 456,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 129846,
+        "cost_usd": 0.164638
+      },
+      {
+        "agent": "Business Analyst",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 16747,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 483,
+        "output_tokens": 2106,
+        "cache_read_tokens": 125889,
+        "cache_creation_tokens": 4788,
+        "cost_usd": 0.029587
+      },
+      {
+        "agent": "SQL Agent",
+        "model": "claude-sonnet-4-6",
+        "elapsed_ms": 141025,
+        "tool_rounds": 4,
+        "api_calls": 4,
+        "input_tokens": 41115,
+        "output_tokens": 10566,
+        "cache_read_tokens": 411324,
+        "cache_creation_tokens": 137108,
+        "cost_usd": 0.919387
+      },
+      {
+        "agent": "Report Writer (summary+insights)",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 24059,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 6689,
+        "output_tokens": 2135,
+        "cache_read_tokens": 125889,
+        "cache_creation_tokens": 3129,
+        "cost_usd": 0.033864
+      },
+      {
+        "agent": "Report Writer (explanations)",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 26448,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 6753,
+        "output_tokens": 2437,
+        "cache_read_tokens": 125889,
+        "cache_creation_tokens": 3129,
+        "cost_usd": 0.035438
+      },
+      {
+        "agent": "Data Analyst",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 63954,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 7713,
+        "output_tokens": 6919,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 0,
+        "cost_usd": 0.042308
+      },
+      {
+        "agent": "QA Agent",
+        "model": "claude-haiku-4-5",
+        "elapsed_ms": 36006,
+        "tool_rounds": 1,
+        "api_calls": 1,
+        "input_tokens": 13956,
+        "output_tokens": 3255,
+        "cache_read_tokens": 0,
+        "cache_creation_tokens": 0,
+        "cost_usd": 0.030231
+      }
+    ]
+  },
+  "applicable_filters": {
+    "date_range": true,
+    "category": true,
+    "product": true,
+    "customer": true,
+    "status": true
+  },
+  "ui_instructions": {
+    "create_new_section": true,
+    "open_in_new_tab": true,
+    "enable_streaming": true,
+    "stream_once": true,
+    "include_report_ai": true,
+    "report_ai": {
+      "type": "chat_like",
+      "position": "below_report"
+    },
+    "explanation_feature": {
+      "enabled": true,
+      "trigger": "eye_button"
+    }
+  },
+  "performance": {
+    "total_time_ms": 275487,
+    "pipeline_time_ms": 275473,
+    "estimated_cost_usd": 1.255453,
+    "total_tokens": 1171625,
+    "cache_hit_rate_pct": 69.0,
+    "signals_enabled": true
+  }
+}

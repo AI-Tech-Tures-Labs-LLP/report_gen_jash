@@ -4,6 +4,7 @@
 import { getAuthHeaders } from "./auth.js";
 import { apiUrl } from "./config.js";
 import { getHardcodedReport } from "./hardcodedReports.js";
+import { getCannedChatReport } from "./cannedChatReports.js";
 
 /**
  * Pretty-print the pipeline cost/speed metrics to the dev-tools console.
@@ -101,11 +102,15 @@ export async function askStream(question, conversationId, onEvent, signal) {
 // canned reports (sales performance / gold analysis / customer analytics /
 // vendor and po / monthly revenue) — they're matched in getHardcodedReport and
 // returned from memory, so without this they'd appear instantly.
-const HARDCODED_REPORT_DELAY_MS = 12_000;
+// Also applies to the three canned chat reports (cannedChatReports.js).
+const HARDCODED_REPORT_DELAY_MS = 10_000;
 
 /** Generate a full report directly (used by the "Generate Report" button). */
 export async function generateReport(question) {
-  const hardcoded = getHardcodedReport(question);
+  // Exact-match first: the "Generate Report" button under three of the canned
+  // chat answers (total revenue / top sales hunter / raw material stock) returns
+  // a pre-generated report. Then the substring-matched report chips.
+  const hardcoded = getCannedChatReport(question) || getHardcodedReport(question);
   if (hardcoded) {
     // Hold the canned report behind a delay so the progress UI plays through
     // instead of snapping to a finished report — a real generation takes far

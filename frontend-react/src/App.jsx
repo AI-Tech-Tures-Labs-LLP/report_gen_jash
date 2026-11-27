@@ -1,13 +1,16 @@
 import { useState, useRef, useEffect } from "react";
 import { getTheme } from "./theme.js";
 import { askStream, openReport, generateReport } from "./api.js";
-import { loadConversations, saveConversations, newConversationId, saveMessages, loadMessages, deleteConversation, saveActiveConvId, loadActiveConvId } from "./storage.js";
+// DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
+// import { loadConversations, saveConversations, newConversationId, saveMessages, loadMessages, deleteConversation, saveActiveConvId, loadActiveConvId } from "./storage.js";
+import { newConversationId } from "./storage.js";
 import { getAuthHeaders, logout, getUser } from "./auth.js";
 import { CHAT_STEPS, MIN_STEP_MS, stepIndexForStage, rowCountSuffix, reasoningFor } from "./progressSteps.js";
 import ChatMessage from "./components/ChatMessage.jsx";
 import ReportOffer from "./components/ReportOffer.jsx";
 import ReportSuccess from "./components/ReportSuccess.jsx";
 import { CANNED_CHAT_CHIPS, getCannedChat } from "./cannedChats.js";
+import { getCannedChatReport } from "./cannedChatReports.js";
 import { apiUrl } from "./config.js";
 
 // Suggestion chips = the ten canned chat turns (real saved answers, see
@@ -56,7 +59,10 @@ export default function App() {
   // instead of letting an answer land in a conversation the user already left.
   const cannedTimersRef = useRef([]);
   // Resume the last-open conversation on reload; only mint a fresh one if there's none.
-  const [convId, setConvId] = useState(() => loadActiveConvId() || newConversationId());
+  // New conversation id per page load: the backend keys follow-up context and saved
+  // reports by it. (Resume-on-reload removed with conversation saving.)
+  const [convId, setConvId] = useState(() => newConversationId());
+  /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
   const [convs, setConvs] = useState(() => loadConversations());
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Drag-resizable sidebar width, persisted across reloads. Clamped in onMouseMove.
@@ -68,11 +74,17 @@ export default function App() {
   // Inline conversation rename: which conv is being edited + the draft title.
   const [editingConvId, setEditingConvId] = useState(null);
   const [editingTitle, setEditingTitle] = useState("");
+  */
   const threadRef = useRef(null);
   const textareaRef = useRef(null);
+  /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
   const syncTimer = useRef(null); // debounce MongoDB sync
   const isLoadingConv = useRef(false); // prevent sync during conversation switch
+  */
   const abortRef = useRef(null);
+  // Bumped by newChat(). Async handlers capture it at start and drop their result
+  // if it changed, so an answer/report still in flight can't land in the new chat.
+  const chatGenRef = useRef(0);
 
   useEffect(() => {
     localStorage.setItem("sqlbot_theme", themeMode);
@@ -83,6 +95,7 @@ export default function App() {
     if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight;
   }, [messages, stepIndex]);
 
+  /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
   // Persist messages whenever they change (skip empty — that's a new chat)
   useEffect(() => {
     if (messages.length === 0) return;
@@ -166,6 +179,7 @@ export default function App() {
       console.warn("Delete from MongoDB failed:", err);
     }
   }
+  */
 
   function pushMessage(m) {
     setMessages((prev) => [...prev, { id: Date.now() + Math.random(), ...m }]);
@@ -179,6 +193,7 @@ export default function App() {
     setStepIndex(0);
     pushMessage({ role: "user", text: question });
 
+    /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
     // register conversation in sidebar
     setConvs((prev) => {
       if (prev.find((c) => c.id === convId)) return prev;
@@ -186,17 +201,23 @@ export default function App() {
       saveConversations(next);
       return next;
     });
+    */
 
+    const gen = chatGenRef.current;
     try {
       // Directly call /report — skips intent classification & schema warm for speed
       const reportData = await generateReport(question);
+      if (gen !== chatGenRef.current) return; // user started a New Chat meanwhile
       const reportId = openReport(question, reportData, convId);
       pushMessage({ role: "ai", reportId });
     } catch (err) {
+      if (gen !== chatGenRef.current) return;
       pushMessage({ role: "ai", error: err.message || "Report generation failed." });
     } finally {
-      setLoading(false);
-      resetProgress();
+      if (gen === chatGenRef.current) {
+        setLoading(false);
+        resetProgress();
+      }
     }
   }
 
@@ -259,6 +280,7 @@ export default function App() {
     setStepIndex(0);
     pushMessage({ role: "user", text: q, ts: new Date().toISOString() });
 
+    /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
     // register conversation in sidebar
     setConvs((prev) => {
       if (prev.find((c) => c.id === convId)) return prev;
@@ -266,6 +288,7 @@ export default function App() {
       saveConversations(next);
       return next;
     });
+    */
 
     // ── Canned chat path ──────────────────────────────────────────────────
     // One of the ten saved questions (chip click, or the exact question typed):
@@ -294,8 +317,11 @@ export default function App() {
 
     const controller = new AbortController();
     abortRef.current = controller;
+    const gen = chatGenRef.current;
+    const stale = () => gen !== chatGenRef.current; // New Chat clicked meanwhile
     try {
       const finalData = await askStream(q, convId, (event) => {
+        if (stale()) return;
         // Report intent uses a different (single-step) copy — the report pipeline
         // doesn't emit the chat sql/execute/interpret stages.
         if (event.stage === "routed") {
@@ -321,6 +347,7 @@ export default function App() {
         }
       }, controller.signal);
 
+      if (stale()) return;
       if (finalData && finalData.mode === "report" && finalData.report) {
         // Report intent → the full report is ALREADY generated. Store it once and
         // show an "Open Report" card that just re-opens the stored tab (no regen).
@@ -336,21 +363,36 @@ export default function App() {
         pushMessage({ role: "ai", error: "No response received from server." });
       }
     } catch (err) {
-      if (err.name !== 'AbortError') {
+      if (err.name !== 'AbortError' && !stale()) {
         pushMessage({ role: "ai", error: err.message || "Something went wrong.", ts: new Date().toISOString() });
       }
     } finally {
-      setLoading(false);
-      resetProgress();
-      abortRef.current = null;
+      if (!stale()) {
+        setLoading(false);
+        resetProgress();
+        abortRef.current = null;
+      }
     }
   }
 
+  // Back to the welcome screen with a fresh conversation. Cancels anything still
+  // running (canned replay timers, the /ask stream) and invalidates in-flight
+  // results via chatGenRef, so nothing from the old chat lands in the new one and
+  // the welcome chips are clickable immediately.
   function newChat() {
+    chatGenRef.current += 1;
+    cancelCannedReplay();
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setLoading(false);
+    resetProgress();
+    setInput("");
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     setMessages([]);
     setConvId(newConversationId());
   }
 
+  /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
   function switchConversation(targetConvId) {
     if (targetConvId === convId) return;
     // Try loading from MongoDB first, fallback to localStorage
@@ -407,12 +449,14 @@ export default function App() {
       newChat();
     }
   }
+  */
 
   function handleSignOut() {
     logout();
     window.location.href = "/";
   }
 
+  /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
   // ── Sidebar resize: drag the right edge. Global listeners live only while
   //    `resizing` is true. Width is clamped [180, 480] and persisted on release. ──
   useEffect(() => {
@@ -439,7 +483,9 @@ export default function App() {
   useEffect(() => {
     if (!resizing) localStorage.setItem("sqlbot_sidebar_width", String(sidebarWidth));
   }, [resizing, sidebarWidth]);
+  */
 
+  /* DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
   // ── Conversation rename ──
   function startRename(e, conv) {
     e.stopPropagation();
@@ -476,12 +522,13 @@ export default function App() {
       console.warn("Rename sync failed:", err);
     }
   }
+  */
 
   const welcome = messages.length === 0;
 
   return (
     <div style={{ display: "flex", height: "100%", background: t.bg, color: t.text, fontFamily: "'Figtree', sans-serif" }}>
-      {/* ── Sidebar ── */}
+      {/* ── Sidebar ── DEMO BUILD: conversation saving + sidebar disabled (client request) — uncomment to restore.
       {sidebarOpen && (
         <aside
           style={{
@@ -599,7 +646,7 @@ export default function App() {
             )}
           </div>
 
-          {/* Sign Out Button */}
+          (Sign Out Button — moved to the topbar)
           <div style={{ padding: "0.6rem", borderTop: `1px solid ${t.border}` }}>
             <button
               onClick={handleSignOut}
@@ -622,7 +669,7 @@ export default function App() {
             </button>
           </div>
 
-          {/* Resize handle — drag the sidebar's right edge to change its width. */}
+          (Resize handle — drag the sidebar's right edge to change its width.)
           <div
             onMouseDown={(e) => { e.preventDefault(); setResizing(true); }}
             title="Drag to resize"
@@ -637,15 +684,45 @@ export default function App() {
           />
         </aside>
       )}
+      ── end disabled sidebar ── */}
 
       {/* ── Main ── */}
       <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, position: "relative" }}>
         {/* Topbar */}
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", padding: "0 1.25rem", height: 50, borderBottom: `1px solid ${t.border}`, background: t.bgPanel, backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", zIndex: 10 }}>
-          <button onClick={() => setSidebarOpen((s) => !s)} title="Toggle sidebar" style={iconBtn(t)}>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>
+          {/* Sidebar toggle removed for the demo build (sidebar is disabled). Logo, New
+              Chat and Sign Out moved here from the sidebar. */}
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontWeight: 700, fontSize: "0.92rem", color: t.text }}>
+            <div style={{
+              width: 28, height: 28, background: "linear-gradient(135deg, #DB8310 0%, #F8D57C 100%)",
+              borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff",
+              boxShadow: "0 2px 8px rgba(219,131,16,0.3)"
+            }}>
+              <svg viewBox="0 0 24 24" width="16" height="18" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" />
+              </svg>
+            </div>
+            <span>SQL Analyst</span>
+          </div>
+          <button
+            onClick={newChat}
+            title="Start a new chat"
+            className="rpt-welcome-chip"
+            style={{
+              padding: "0.4rem 0.8rem", borderRadius: 8,
+              border: "1px solid rgba(219,131,16,0.45)",
+              background: "linear-gradient(135deg, rgba(219,131,16,0.08) 0%, rgba(248,213,124,0.06) 100%)",
+              color: "#b86a08", fontSize: "0.8rem", fontWeight: 600,
+              cursor: "pointer", display: "flex", alignItems: "center", gap: "0.35rem",
+              transition: "all 0.15s ease", fontFamily: "inherit",
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            New Chat
           </button>
-          <span style={{ fontWeight: 600, fontSize: "0.88rem", flex: 1, color: t.text }}>{welcome ? "New Chat" : (convs.find((c) => c.id === convId)?.title || "Chat")}</span>
+          <div style={{ flex: 1 }} />
           <Switcher
             t={t}
             label="Theme"
@@ -653,6 +730,25 @@ export default function App() {
             options={[{ v: "light", l: "Light" }, { v: "dark", l: "Dark" }]}
             onChange={setThemeMode}
           />
+          <button
+            onClick={handleSignOut}
+            className="sidebar-signout-btn"
+            title="Sign out"
+            style={{
+              padding: "0.4rem 0.75rem", borderRadius: 8,
+              border: `1px solid ${t.border}`, background: "transparent",
+              color: t.textMuted, fontSize: "0.78rem", fontWeight: 500,
+              cursor: "pointer", display: "flex", alignItems: "center",
+              gap: "0.4rem", transition: "all 0.15s ease", fontFamily: "inherit",
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Sign Out
+          </button>
         </div>
 
         {/* Thread */}
@@ -825,23 +921,41 @@ function Welcome({ t, onChip, onReport }) {
 
       {/* Quick Ask chips */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", justifyContent: "center", maxWidth: 640, margin: "0 auto 1.75rem" }}>
-        {CHIPS.map((c) => (
-          <button
-            key={c.q}
-            onClick={() => onChip(c.q)}
-            style={{
-              border: `1px solid ${t.border}`,
-              background: t.bgCard,
-              color: t.text,
-              borderRadius: 20, padding: "0.48rem 1rem", fontSize: "0.8rem", cursor: "pointer",
-              fontWeight: 500, boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
-              transition: "all 0.15s ease",
-            }}
-            className="rpt-welcome-chip"
-          >
-            {c.label}
-          </button>
-        ))}
+        {CHIPS.map((c) => {
+          // Chips whose "Generate Report" is pre-built (cannedChatReports.js) get
+          // the gold Quick Report styling. Clicking still asks the chat question.
+          const hasReport = !!getCannedChatReport(c.q);
+          return (
+            <button
+              key={c.q}
+              onClick={() => onChip(c.q)}
+              style={hasReport ? {
+                border: "1px solid rgba(219,131,16,0.45)",
+                background: "linear-gradient(135deg, rgba(219,131,16,0.08) 0%, rgba(248,213,124,0.06) 100%)",
+                color: "#b86a08",
+                borderRadius: 20, padding: "0.5rem 1.1rem", fontSize: "0.8rem", cursor: "pointer",
+                fontWeight: 600, transition: "all 0.15s ease",
+                display: "flex", alignItems: "center", gap: "0.35rem",
+                boxShadow: "0 1px 4px rgba(219,131,16,0.12)",
+              } : {
+                border: `1px solid ${t.border}`,
+                background: t.bgCard,
+                color: t.text,
+                borderRadius: 20, padding: "0.48rem 1rem", fontSize: "0.8rem", cursor: "pointer",
+                fontWeight: 500, boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
+                transition: "all 0.15s ease",
+              }}
+              className="rpt-welcome-chip"
+            >
+              {hasReport && (
+                <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" stroke="none">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+              )}
+              {c.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Quick Reports — directly calls /report, skipping chat routing */}
